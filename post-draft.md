@@ -47,13 +47,18 @@ Todo quedó registrado en TensorBoard (loss, average reward, captura y espera en
 
 ## A ciegas: una familia, pero no inatrapable
 
-Con ceguera total, **la captura tuvo mediana de 15.4%** en 10 semillas (intercuartílico 6.7% a 25.9%, rango 3.9% a 68.4%). La princesa **esperó una mediana del 25.2% de los turnos** (rango 0.2% a 95.8%, desviación 36.6).
+Todos los números, en una tabla. Diez semillas por condición, salvo donde se indica:
 
-La familia sigue ahí: una princesa espera el 95.8%, casi la estrategia pura de Gal; otra no espera prácticamente nunca (0.2%); y todo lo de en medio. La espera es la firma de cada estrategia, no una constante universal.
+| Condición | Captura mediana (rango) | Espera mediana (rango) | Controles |
+|---|---|---|---|
+| DQN, ceguera total | 15.4% (3.9% a 68.4%; intercuartílico 6.7% a 25.9%) | 25.2% (0.2% a 95.8%; desviación 36.6) | Princesa aleatoria: 28.8%. Barrido: 47.5% (33.4% a 84.7%); a 1.5x, 79.6%; a 2x, 85.1% |
+| DQN, visión local radio 2 | 0.0% en las 10 semillas | 50.2% (0.0% a 90.1%) | Barrido: 2.1%; a 1.5x o 2x, 100% |
+| DQN, visión local + memoria del monstruo | 0.0% en las 10 semillas | 34.1% | — |
+| Tabla, visión local (línea base) | 0.1% | 33.9% a 74.6% | — |
 
-Pero ya no son inatrapables: la que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo. Ninguna paciencia sale gratis sin poder reaccionar.
+La familia sigue ahí: hay princesas que casi no esperan y otras que esperan casi siempre, y todo lo de en medio. La espera es la firma de cada estrategia, no una constante universal. Ni siquiera los extremos se salvan a ciegas: la que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
 
-Los controles lo confirman. La princesa aleatoria es capturada una mediana del 28.8%: la aprendida juega mejor que el azar, pero no por tanto como quisiéramos. Contra el barrido a igual velocidad, la captura sube a mediana de **47.5%** (rango 33.4% a 84.7%); a 1.5x, 79.6%; a 2x, 85.1%. Sin visión no hay huida posible: la única defensa es que tu patrón y la ruta del barrido no se crucen, y eso es suerte de la semilla.
+Los controles dicen dos cosas. La princesa aprendida juega mejor que el azar, pero no por tanto como quisiéramos. Y contra el barrido no hay huida posible a ciegas: la única defensa es que tu patrón y su ruta no se crucen, y eso es suerte de la semilla. La velocidad del barrido es la palanca que mata, en ambas capas.
 
 Así se ven las diez princesas ciegas, misma partida, distinta semilla:
 
@@ -69,13 +74,13 @@ Y el antes y después de entrenar, tres semillas, misma partida:
 
 ## La extensión: ¿y si ven de cerca?
 
-Aquí la historia se corrige. Con visión local de radio 2, **la captura fue 0.0% en las 10 semillas** y la espera mediana, 50.2% (rango 0.0% a 90.1%). La familia también aparece, más ancha que en la tabla de línea base (captura mediana 0.1%, espera de 33.9% a 74.6%). Con memoria del monstruo —reloj interno y acción anterior— la captura siguió en 0.0% y la espera mediana bajó a 34.1%.
+Aquí la historia se corrige: con visión local la captura desaparece en todas las semillas, con o sin memoria del monstruo, y la familia de esperas se ensancha respecto a la tabla de línea base (tabla de arriba).
 
 ![Visión local contra ceguera total](figures/blind-comparison.png)
 
 *Figura. Captura y espera por semilla: visión local radio 2 contra ceguera total. La espera es una nube en ambos casos; la captura solo vive pegada a cero cuando la princesa ve venir al monstruo.*
 
-El cero era, en buena parte, un regalo de la extensión: ver al monstruo a distancia 2 alcanza para no dejarse atrapar; sin esa vista, la misma familia paga entre 3.9% y 68.4% de captura. Contra el barrido a igual velocidad: visión local 2.1%, ciegas 47.5%. Lo que se sostiene en ambas capas es la velocidad: barrido a 1.5x o 2x captura 100% con visión local, y 79.6% y 85.1% de mediana a ciegas. Es la palanca que mata.
+El cero era, en buena parte, un regalo de la extensión: ver al monstruo a distancia 2 alcanza para no dejarse atrapar a igual velocidad. Sin esa vista, la misma familia paga captura, y contra el barrido la diferencia es brutal. Lo que se sostiene en ambas capas es la velocidad.
 
 Antes y después en la extensión, con memoria:
 
@@ -89,19 +94,28 @@ El entrenamiento de la extensión, semilla 1 con memoria:
 
 *Figura. Loss Huber, average reward y evaluación voraz, desde TensorBoard. El reward de la princesa sube de unos 14 a 69 por episodio, el máximo posible; el del monstruo cae en espejo, suma cero. Los dientes de sierra son las rondas alternadas. La captura en evaluación se queda en cero: justo lo que la ceguera total ya no permite.*
 
-¿Y la varianza? Intentamos apretarla en la versión tabular con visión local: best-response alternado, fictitious play, selección por controles fijos y ventaja de PPO normalizada por grupo, estilo GRPO. Ninguna la apretó. Con DQN a ciegas la dispersión es mayor, desviación 36.6 en la espera. No parece ruido pulible: hay muchos equilibrios con esperas muy distintas, y a ciegas también con capturas muy distintas.
+¿Y la varianza? Intentamos apretarla en la versión tabular con visión local: best-response alternado, fictitious play, selección por controles fijos y ventaja de PPO normalizada por grupo, estilo GRPO. Ninguna la apretó. Con DQN a ciegas la dispersión es mayor todavía. No parece ruido pulible: hay muchos equilibrios con esperas muy distintas, y a ciegas también con capturas muy distintas.
 
-Dos honestidades. Captura de 15.4% no significa que Gal esté mal: es este monstruo, en cuadrícula 10x10 y horizonte de 60 turnos, encontrando a esta princesa con esa frecuencia; el continuo de Isaacs no tiene celdas ni horizonte. Y nuestras princesas no eligen lugar al azar como manda Gal: juegan una política determinista, en principio predecible. Que aun así la captura mediana sea 15.4% dice algo del juego, pero no es la estrategia clásica tal cual.
+Dos honestidades. La captura a ciegas no significa que Gal esté mal: es este monstruo, en cuadrícula 10x10 y horizonte de 60 turnos, encontrando a esta princesa con esa frecuencia; el continuo de Isaacs no tiene celdas ni horizonte. Y nuestras princesas no eligen lugar al azar como manda Gal: juegan una política determinista, en principio predecible. Que aun así la captura sea baja dice algo del juego, pero no es la estrategia clásica tal cual.
 
 ## ¿Y los demás algoritmos?
 
-En la extensión con visión local: la tabla dio captura de 0.1% y espera de 43.2% (comparación original, tres semillas); PPO, captura 9.6% y espera 35.8%; SAC discreto, 8.2% y 26.4%; DQN con memoria, 0.0% y espera mediana 34.1% en diez semillas. Ojo: PPO y SAC entrenaron en simultáneo y evalúan muestreando la política; DQN y la tabla usaron best-response alternado y evaluación voraz. No es una carrera pareja, es el mapa de lo que cada método encontró.
+En la extensión con visión local:
+
+| Algoritmo | Captura | Espera | Semillas |
+|---|---|---|---|
+| Tabla | 0.1% | 43.2% | 3 (comparación original) |
+| PPO | 9.6% | 35.8% | — |
+| SAC discreto | 8.2% | 26.4% | — |
+| DQN con memoria | 0.0% | 34.1% (mediana) | 10 |
+
+Ojo: PPO y SAC entrenaron en simultáneo y evalúan muestreando la política; DQN y la tabla usaron best-response alternado y evaluación voraz. No es una carrera pareja, es el mapa de lo que cada método encontró.
 
 ![Tabla, DQN, PPO y SAC](figures/dqn-algorithms.png)
 
 *Figura. Captura y espera por algoritmo, visión local. DQN se pega a la tabla en captura, queda entre PPO y SAC en espera, y su dispersión entre semillas es la más ancha.*
 
-SAC premia la entropía: le paga al agente por no volverse predecible. ¿No es eso lo de Gal? No: su princesa esperó solo el 26.4%, menos que tabla, PPO y DQN. La entropía se expresa moviéndose al azar, no quedándose quieta. Impredecible y paciente son cosas distintas; el bono compra la primera, no la segunda.
+SAC premia la entropía: le paga al agente por no volverse predecible. ¿No es eso lo de Gal? No: su princesa es la que menos espera de la tabla. La entropía se expresa moviéndose al azar, no quedándose quieta. Impredecible y paciente son cosas distintas; el bono compra la primera, no la segunda.
 
 ## Conclusión
 
