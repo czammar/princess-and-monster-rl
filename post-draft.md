@@ -42,7 +42,13 @@ DQN cambia solo el mueble donde se guardan los números. En vez de tabla, una re
 
 DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos: posición, reloj interno, acción anterior. Nada del otro. La estrategia expresable es una distribución sobre dónde estar y cuánto esperar: el juego de Gal. Y generaliza entre posiciones parecidas. ¿Ayuda, estorba, o cambia la familia que aparece?
 
-Tres piezas hacen que entrene sin desarmarse: el replay buffer, que entrena con jugadas pasadas tomadas al azar; la red objetivo, una copia congelada que fija el blanco por ratos; y la exploración epsilon-greedy, que empieza casi al azar y va bajando.
+Tres piezas hacen que entrene sin desarmarse.
+
+La primera es el replay buffer: una memoria donde se guardan las jugadas pasadas. En vez de aprender solo de la partida que se está jugando, la red repasa jugadas viejas tomadas al azar, como estudiar con exámenes anteriores y no solo con el último.
+
+La segunda es la red objetivo. La red aprende comparando lo que predijo contra lo que debería haber predicho. El problema: ese «debería» lo calcula ella misma, así que si se compara contra su versión de hace un segundo, persigue su propia sombra y nunca se estabiliza. La solución es tener una segunda red, copia de la primera, que se queda congelada por ratos y sirve de referencia fija. Cada cierto número de pasos se actualiza con la versión nueva. El blanco se mueve, pero despacio.
+
+La tercera es la exploración epsilon-greedy. Si el agente siempre hace lo que cree mejor, nunca descubre que otra acción era todavía mejor. Entonces, de vez en cuando, actúa al azar a propósito. Al principio lo hace casi siempre, porque no sabe nada; conforme aprende, el azar baja y cada vez juega más en serio. A esa probabilidad de actuar al azar se le llama epsilon.
 
 ## Qué se implementó
 
