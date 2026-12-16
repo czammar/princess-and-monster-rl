@@ -103,8 +103,6 @@ tensorboard: sync
 	$(PY) -m tensorboard.main --logdir runs --port 6006
 
 
-## Full pipeline: train + sweep + figures
-all-experiments: train sweep figures
 
 ## Decode figures and videos from base64 (binaries are stored as .b64 text)
 decode-assets:
