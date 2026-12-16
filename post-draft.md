@@ -37,29 +37,17 @@ La princesa de Gal elige un lugar al azar, se queda quieta un tiempo ni muy cort
 
 ## Deep Q Learning en vez de tabla
 
-Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome. Aquí lo nuevo es el algoritmo, Deep Q Learning o DQN.
+Qué es Reinforcement Learning ya lo contamos en el post del dinosaurio de Chrome. Aquí lo nuevo es el algoritmo, Deep Q Learning o DQN.
 
-Vamos por partes. En cada turno, cada agente está en una situación, que es dónde está parado y qué sabe en ese momento. Y tiene cinco acciones posibles, quedarse quieto, arriba, abajo, izquierda o derecha.
+En cada turno, cada agente está en una situación y tiene cinco acciones posibles. Quedarse quieto, arriba, abajo, izquierda o derecha. Para elegir necesita calificar cada acción con un número, y a esa calificación se le llama valor Q. Elige la de Q más alto. La calificación se corrige con la experiencia. Si la acción salió mejor de lo esperado, su Q sube. Si salió peor, baja. Después de miles de partidas, el agente elige bien casi siempre. Eso es Q Learning.
 
-En cada turno el agente se pregunta cuál de las cinco acciones le conviene más. Para responderla necesita un número por acción, una calificación de qué tan buena es. A esa calificación se le llama valor Q. Si quedarse quieto tiene Q alto y moverse a la izquierda tiene Q bajo, se queda quieto.
+Esos números se pueden guardar en una tabla, con una fila por situación y una columna por acción. DQN los guarda en otro mueble, una red neuronal que recibe la situación y devuelve los cinco valores Q. La red no memoriza situación por situación. Aprende patrones, así que si quedarse quieto en una esquina es bueno, sospecha que en la esquina vecina también. De ahí el nombre, Q Learning con una red profunda.
 
-¿De dónde sale ese número? De la experiencia. Cada vez que el agente actúa, el juego le responde si sobrevivió un turno más, o lo atraparon, o atrapó. Con eso corrige su calificación según cómo salió. Si la acción salió mejor de lo que esperaba, sube su Q; si salió peor, lo baja. Después de miles de partidas, las calificaciones se acomodan y el agente empieza a elegir bien casi siempre. Eso es Q Learning.
+¿Por qué DQN y no tabla? Con visión local la tabla cabe, porque hay 1,400 situaciones por agente, y esa versión la entrenamos como punto de comparación. A ciegas el problema es otro. La misma situación propia esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas. La red sí.
 
-La forma clásica de guardar esos números es una tabla con una fila por situación, una columna por acción, y en cada celda su valor Q. Funciona mientras las situaciones quepan en una tabla.
+A ciegas, además, la red solo recibe memoria de sus propios actos. Su posición, su reloj interno y su acción anterior. Nada del otro. Lo que puede expresar así es una distribución sobre dónde estar y cuánto esperar, que es el juego de Gal.
 
-DQN guarda esos números en otro mueble, una red neuronal que recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación, aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre, Deep Q Learning, Q Learning con una red profunda. Y ojo con qué recibe la red a ciegas, porque ahí está el truco del experimento. Solo memoria de sus propios actos, su posición, su reloj interno y su acción anterior. Nada del otro. Lo que la red puede expresar así es una distribución sobre dónde estar y cuánto esperar, que es el juego de Gal. La duda es si esa generalización ayuda o estorba.
-
-¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe porque hay 1,400 situaciones por agente. Esa tabla la entrenamos solo en la versión con visión local, donde cada quien ve al otro si está a distancia 2 o menos y las situaciones son pocas. Su resultado aparece en la tabla de resultados como punto de comparación. Si DQN con visión local captura casi lo mismo que la tabla, sabemos que la red aprendió tan bien como ella. Sin ese punto de comparación no sabríamos si el resultado de DQN es bueno o malo. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
-
-Para que eso entrene sin desarmarse hacen falta tres piezas.
-
-La primera es el replay buffer, una memoria donde se guardan las jugadas pasadas. En vez de aprender solo de la partida que se está jugando, la red repasa jugadas viejas tomadas al azar, como estudiar con exámenes anteriores y no solo con el último.
-
-La segunda es la red objetivo. Para aprender, la red necesita saber si su calificación de una acción estuvo bien o mal. Esa respuesta la calcula comparando con lo que ella misma cree que vale la siguiente situación. El problema es que la red cambia en cada paso de aprendizaje, así que la respuesta correcta también cambia a cada rato. Es como estudiar con una clave de respuestas que se reescribe mientras contestas y nunca sabes si vas bien.
-
-La solución es tener dos redes. Una es la que aprende y cambia todo el tiempo. La otra, la red objetivo, es una copia que se queda quieta y solo se actualiza de vez en cuando. La clave de respuestas se queda fija por ratos, la red puede aprender contra algo estable, y cuando ya avanzó, la copia se pone al día.
-
-La tercera es la exploración epsilon-greedy. Si el agente siempre hace lo que cree mejor, nunca descubre que otra acción era todavía mejor. Entonces, de vez en cuando, actúa al azar a propósito. Al principio lo hace casi siempre, porque no sabe nada; conforme aprende, el azar baja y cada vez juega más en serio. A esa probabilidad de actuar al azar se le llama epsilon.
+Tres piezas hacen que entrene sin desarmarse. El replay buffer guarda jugadas pasadas y la red repasa lotes al azar, como estudiar con exámenes anteriores y no solo con el último. La red objetivo es una copia congelada que sirve de referencia para corregir. Sin ella sería como estudiar con una clave de respuestas que se reescribe mientras contestas. Y la exploración epsilon-greedy hace que el agente actúe al azar de vez en cuando, mucho al principio y casi nada al final, para no quedarse con la primera idea que le funcionó.
 
 ## Qué se implementó
 
