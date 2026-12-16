@@ -58,7 +58,7 @@ Todo en Python, con el entorno vectorizado para jugar 256 partidas en paralelo:
 
 - **Agentes:** una red chica por agente, dos capas de 128 neuronas. Recibe dónde está y su reloj interno; devuelve qué tan buena le parece cada jugada.
 - **Memoria de partidas:** guardamos las últimas 120,000 jugadas y repasamos lotes al azar. Entrenar solo con la partida en curso es estudiar solo el último examen; una captura rara no debe olvidarse al terminar la partida.
-- **Red objetivo:** una copia congelada de la red que se actualiza cada 500 pasos. Sin ella la red persigue su propia sombra. Con ella el blanco se mueve, pero despacio.
+- **Red objetivo:** una copia congelada de la red que se actualiza cada 500 pasos. Sin ella la clave de respuestas cambia a cada paso; con ella se queda fija por ratos.
 - **Dos agentes, no uno:** cada quien tiene su propia red y aprende su propia estrategia. La princesa no sabe que debe esperar y el monstruo no sabe que debe barrer; si eso aparece, apareció jugando.
 - **Protocolo:** si ambos aprenden a la vez, cada uno persigue un oponente que cambia. Alternamos rondas: uno aprende contra el otro congelado, como entrenar contra una foto del rival. Total: 1,200,000 pasos por semilla, diez semillas por condición. Con una sola corrida, cualquier conclusión sería anécdota.
 - **Evaluación:** 1,000 partidas sin explorar, eligiendo siempre lo que cree mejor, mismas posiciones iniciales para todas las semillas.
