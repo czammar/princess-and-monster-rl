@@ -312,3 +312,6 @@ checkpoints, sincronizados, sin rombo de visión; regenerable con
 mostrada 27/18/23% y las tres sobreviven; después 0/73/18%, con la
 semilla 2 capturada en el turno 22). Figura:
 `figuras/ciegos-comparacion.png` con `make figuras-ciegos`.
+> Nota: las figuras (`.png`) y los videos (`.mp4`) son binarios y se guardan
+> como base64 (`.png.b64`, `.mp4.b64`) para poder versionarlos en el repo.
+> Para recuperarlos: `make decode-assets`.

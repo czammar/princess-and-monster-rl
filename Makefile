@@ -134,3 +134,10 @@ figuras: sync
 
 ## Full pipeline: train + sweep + algorithms + figures
 todo: train sweep algoritmos figuras
+
+## Decode figures and videos from base64 (binaries are stored as .b64 text)
+decode-assets:
+	@for f in figuras/*.png.b64 videos/*.mp4.b64; do \
+		base64 -d "$$f" > "$${f%.b64}"; \
+	done
+	@echo "✅ Figuras y videos decodificados en figuras/ y videos/"
