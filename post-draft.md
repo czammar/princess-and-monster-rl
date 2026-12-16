@@ -28,7 +28,15 @@ Gal: lugar al azar, quedarse quieta un tiempo ni muy corto ni muy largo, repetir
 
 Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome. Aquí lo nuevo es el algoritmo: Deep Q Learning, DQN.
 
-La idea cabe en una frase. En Q Learning el agente guarda, para cada situación, qué tan buena es cada acción posible; a ese número se le llama valor Q. La tabla guarda un número por situación y acción. DQN hace lo mismo, pero el número no sale de una tabla: lo calcula una red neuronal que recibe la situación y devuelve el valor de cada acción. De ahí el nombre: Q Learning con una red profunda, deep.
+Vamos por partes. En cada turno, cada agente está en una situación: dónde está parado y qué sabe en ese momento. Y tiene cinco acciones posibles: quedarse quieto, arriba, abajo, izquierda o derecha.
+
+La pregunta que el agente se hace en cada turno es simple: de estas cinco acciones, ¿cuál me conviene más? Para responderla necesita un número por acción, una calificación de qué tan buena es. A esa calificación se le llama valor Q. Si quedarse quieto tiene Q alto y moverse a la izquierda tiene Q bajo, se queda quieto.
+
+¿De dónde sale ese número? De la experiencia. Cada vez que el agente actúa, el juego le responde: sobrevivió un turno más, o lo atraparon, o atrapó. Con eso corrige su calificación: si la acción salió mejor de lo que esperaba, sube su Q; si salió peor, lo baja. Después de miles de partidas, las calificaciones se acomodan y el agente empieza a elegir bien casi siempre. Eso es Q Learning.
+
+La forma clásica de guardar esos números es una tabla: una fila por situación, una columna por acción, y en cada celda su valor Q. Funciona mientras las situaciones quepan en una tabla.
+
+DQN cambia solo el mueble donde se guardan los números. En vez de tabla, una red neuronal: recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación: aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre: Deep Q Learning, Q Learning con una red profunda.
 
 ¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
 
