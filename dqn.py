@@ -12,11 +12,11 @@ Features (documentadas, sin información extra sobre el otro):
 - princesa (5): su posición normalizada a [-1, 1], bandera "lo veo"
   (distancia Manhattan <= 2) y desplazamiento relativo al monstruo
   dividido entre 2 si lo ve; ceros si no lo ve.
-- monstruo sin memoria (5): lo mismo, espejo.
-- monstruo con memoria (12): lo anterior + fase temporal t % 10 como
+- monstruo without memory (5): lo mismo, espejo.
+- monstruo with memory (12): lo anterior + fase temporal t % 10 como
   (sin, cos) y su acción previa en one-hot. Es memoria de sus propios
   actos, no información sobre la princesa: la misma extensión que en
-  monstruo_memoria.py, ahora como features de la red.
+  monster_memory.py, ahora como features de la red.
 
 Transiciones secuenciales fieles al turno: la transición de la princesa
 va de su estado al inicio del turno a su estado al inicio del siguiente
@@ -31,10 +31,10 @@ termina el monstruo), para comparar contra la tabla en igualdad de
 presupuesto de entorno. ε-greedy decayendo dentro de cada ronda, red
 objetivo sincronizada cada 500 actualizaciones, loss Huber, Adam.
 
-Salida: resultados-dqn.json (sin memoria y con memoria, semillas
+Salida: results-dqn.json (without memory y with memory, semillas
 individuales, controles barrido 1x/1.5x/2x y princesa aleatoria), logs
 TensorBoard en runs/dqn-*-semillaN y, con --video, el mosaico 2x5 de
-videos/equilibrios-dqn.gif/.mp4 (versión con memoria, la que busca).
+videos/equilibria-dqn.gif/.mp4 (versión with memory, la que busca).
 """
 
 import argparse
@@ -46,9 +46,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from agentes import _snake_path
-from entorno import ACTIONS, B, NA, Config, GridEnv
-from protocolo_estabilizado import EVAL_SEED, N_EVAL, ROUNDS, TOTAL_STEPS, common_starts, resumen
+from agents import _snake_path
+from environment import ACTIONS, B, NA, Config, GridEnv
+from stabilized_protocol import EVAL_SEED, N_EVAL, ROUNDS, TOTAL_STEPS, common_starts, resumen
 
 GAMMA = 0.99
 PERIODO = 10
@@ -297,7 +297,7 @@ def evaluate_dqn(config, ap_net, am_net, starts, memoria=False,
                  monster="aprendido", princess="aprendida", monster_speed=1.0):
     """Evaluación voraz CRN + cobertura del monstruo.
 
-    monster: "aprendido" o "barrido" (serpiente + persecución si la ve,
+    monster: "aprendido" o "sweep" (serpiente + persecución si la ve,
     con monster_speed movimientos por turno: 1, 1.5 o 2).
     princess: "aprendida" o "aleatoria".
     """
@@ -316,7 +316,7 @@ def evaluate_dqn(config, ap_net, am_net, starts, memoria=False,
             p, ms = starts[next_start]
             next_start += 1
             env.p[i], env.m[i], env.t[i] = p, ms, 0
-            if monster == "barrido":
+            if monster == "sweep":
                 env.m[i, 0] = path[0]
                 path_idx[i], path_dir[i] = 0, 1
 
@@ -358,7 +358,7 @@ def evaluate_dqn(config, ap_net, am_net, starts, memoria=False,
             active_sub = alive & (submoves > sub)
             if not active_sub.any():
                 continue
-            if monster == "barrido":
+            if monster == "sweep":
                 nxt = path_idx + path_dir
                 flip = (nxt < 0) | (nxt >= len(path))
                 path_dir = np.where(flip, -path_dir, path_dir)
@@ -454,7 +454,7 @@ def _espera_partida(tray_p):
     return round(100 * quieta / pasos)
 
 
-def render_antes_despues(filas, turnos=60):
+def render_before_after(filas, turnos=60):
     """Antes/después DQN: filas = [(seed, tray_antes, tray_despues, ev)].
 
     tray_* = (tray_p, tray_m, captura_en). Panel izquierdo: redes recién
@@ -470,14 +470,14 @@ def render_antes_despues(filas, turnos=60):
     from matplotlib.animation import FFMpegWriter, FuncAnimation, PillowWriter
     from matplotlib.patches import Polygon
 
-    from monstruo_memoria import (_icono_monstruo, _icono_princesa,
+    from monster_memory import (_icono_monstruo, _icono_princesa,
                                   _mover_monstruo, _mover_princesa)
     ROSA, OSCURO = "#ec4899", "#1f2937"
     n = len(filas)
     fig, axes = plt.subplots(n, 2, figsize=(9.5, 4.4 * n))
     if n == 1:
         axes = axes[None, :]
-    fig.suptitle("Antes y después de entrenar (DQN, monstruo con memoria)",
+    fig.suptitle("Antes y después de entrenar (DQN, monstruo with memory)",
                  fontsize=14, fontweight="bold")
     artistas = []
     for fila, (seed, antes, despues, ev) in enumerate(filas):
@@ -518,7 +518,7 @@ def render_antes_despues(filas, turnos=60):
 
     def frame(t):
         turno_txt.set_text(f"turno {t} de {turnos}   ·   princesa con "
-                           f"corona   ·   monstruo DQN con memoria   ·   "
+                           f"corona   ·   monstruo DQN with memory   ·   "
                            f"rombo = lo que ella ve")
         for (tray_p, tray_m, cap, rombo, estela_p, estela_m,
              icono_p, icono_m, texto) in artistas:
@@ -540,12 +540,12 @@ def render_antes_despues(filas, turnos=60):
     anim = FuncAnimation(fig, frame, frames=turnos + 1, interval=220,
                          blit=False)
     os.makedirs("videos", exist_ok=True)
-    anim.save("videos/antes-despues-dqn.gif", writer=PillowWriter(fps=4.5))
-    print("guardado videos/antes-despues-dqn.gif")
+    anim.save("videos/before-after-dqn.gif", writer=PillowWriter(fps=4.5))
+    print("guardado videos/before-after-dqn.gif")
     try:
-        anim.save("videos/antes-despues-dqn.mp4",
+        anim.save("videos/before-after-dqn.mp4",
                   writer=FFMpegWriter(fps=4.5, bitrate=2400))
-        print("guardado videos/antes-despues-dqn.mp4")
+        print("guardado videos/before-after-dqn.mp4")
     except Exception as e:
         print(f"sin MP4 ({e})")
 
@@ -554,11 +554,11 @@ def render_antes_despues(filas, turnos=60):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=10)
-    ap.add_argument("--condiciones", default="sin_memoria,con_memoria")
+    ap.add_argument("--condiciones", default="without_memory,with_memory")
     ap.add_argument("--video", action="store_true")
-    ap.add_argument("--antes-despues", action="store_true",
-                    help="video antes/después (semillas 1-3 con memoria)")
-    ap.add_argument("--out", default="resultados-dqn.json")
+    ap.add_argument("--before-after", action="store_true",
+                    help="video antes/después (semillas 1-3 with memory)")
+    ap.add_argument("--out", default="results-dqn.json")
     args = ap.parse_args()
     cfg = Config()
     starts = common_starts(cfg)
@@ -569,8 +569,8 @@ def main():
                          "recompensas de entrenamiento escaladas /10)",
             "features_princesa": "posición normalizada, bandera lo-veo, "
                                  "desplazamiento relativo/2 (5)",
-            "features_monstruo_sin_memoria": "las mismas, espejo (5)",
-            "features_monstruo_con_memoria": "+ fase t%10 (sin, cos) y "
+            "features_monstruo_without_memory": "las mismas, espejo (5)",
+            "features_monstruo_with_memory": "+ fase t%10 (sin, cos) y "
                                              "acción previa one-hot (12)",
             "rondas": ROUNDS, "pasos_totales": TOTAL_STEPS,
             "actualizaciones_por_lote": UPDATES_PER_ITER,
@@ -582,11 +582,11 @@ def main():
     partidas = []
     filas_antes = []
     for cond in args.condiciones.split(","):
-        memoria = cond == "con_memoria"
+        memoria = cond == "with_memory"
         filas, barrido, aleatoria = [], {1.0: [], 1.5: [], 2.0: []}, []
         for seed in range(1, args.seeds + 1):
             t0 = time.time()
-            from registro import Registro
+            from tb_logging import Registro
             import shutil
             run_dir = f"runs/dqn-{cond.replace('_', '-')}-semilla{seed}"
             shutil.rmtree(run_dir, ignore_errors=True)  # logs limpios
@@ -599,13 +599,13 @@ def main():
                 os.makedirs("checkpoints", exist_ok=True)
                 torch.save({"princesa": ap_net.online.state_dict(),
                             "monstruo": am_net.online.state_dict()},
-                           f"checkpoints/dqn-con-memoria-semilla{seed}.pt")
+                           f"checkpoints/dqn-with-memory-seed{seed}.pt")
             ev = evaluate_dqn(cfg, ap_net, am_net, starts, memoria=memoria)
             filas.append(ev)
             for vel in barrido:
                 barrido[vel].append(evaluate_dqn(
                     cfg, ap_net, am_net, starts, memoria=memoria,
-                    monster="barrido", monster_speed=vel))
+                    monster="sweep", monster_speed=vel))
             aleatoria.append(evaluate_dqn(cfg, ap_net, am_net, starts,
                                           memoria=memoria,
                                           princess="aleatoria"))
@@ -618,7 +618,7 @@ def main():
                   f"{barrido[2.0][-1]['captura_%']}% | aleatoria "
                   f"{aleatoria[-1]['captura_%']}% ({time.time()-t0:.0f}s)",
                   flush=True)
-            if args.antes_despues and memoria and seed <= 3:
+            if args.before_after and memoria and seed <= 3:
                 # redes recién inicializadas con la misma semilla de init
                 fresca_p = AgenteDQN(5, seed * 100 + 1)
                 fresca_m = AgenteDQN(dim_m(True), seed * 100 + 2)
@@ -654,15 +654,15 @@ def main():
     with open(args.out, "w") as f:
         json.dump(resultados, f, indent=2, ensure_ascii=False)
     print(f"guardado en {args.out}")
-    if args.antes_despues and filas_antes:
-        render_antes_despues(filas_antes)
+    if args.before_after and filas_antes:
+        render_before_after(filas_antes)
     if args.video and partidas:
-        from monstruo_memoria import render_video
-        render_video(partidas, out_prefix="equilibrios-dqn",
+        from monster_memory import render_video
+        render_video(partidas, out_prefix="equilibria-dqn",
                      titulo="Diez equilibrios con Deep Q Learning "
-                            "(monstruo con memoria, misma partida, "
+                            "(monstruo with memory, misma partida, "
                             "distinta semilla)",
-                     leyenda_monstruo="monstruo DQN con memoria")
+                     leyenda_monstruo="monstruo DQN with memory")
 
 
 if __name__ == "__main__":

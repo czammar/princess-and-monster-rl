@@ -1,7 +1,7 @@
 [project]
-name = "princesa-monstruo-grid"
+name = "princess-and-monster-rl"
 version = "0.1.0"
-description = "La princesa y el monstruo en cuadrícula: agentes de Reinforcement Learning en el cuarto oscuro clásico"
+description = "Princess and monster on a grid: reinforcement learning agents in the classic dark room"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

@@ -15,7 +15,7 @@ Con visión local radio 2, captura 0.0% en las 10 semillas.
 ```bash
 make                 # instala uv si falta y sincroniza dependencias
 make help            # todos los targets
-make dqn-ciegos      # DQN totalmente ciegos, versión fiel al original
+make dqn-blind      # DQN totalmente ciegos, versión fiel al original
 make dqn             # DQN con visión local radio 2 (extensión)
 make tensorboard     # loss y average reward en http://localhost:6006
 make decode-assets   # recupera figuras y videos desde base64
@@ -27,18 +27,17 @@ Python 3.12.3, dependencias en `pyproject.toml` / `uv.lock`.
 
 | Archivo | Qué es |
 |---|---|
-| `dqn_ciegos.py` | DQN totalmente ciegos + video antes/después |
+| `dqn_blind.py` | DQN totalmente ciegos + video antes/después |
 | `dqn.py` | DQN con visión local, sin/con memoria del monstruo |
-| `entorno.py` | Entorno vectorizado, 256 partidas en paralelo |
-| `agentes.py` | Q-learning tabular, línea base y controles |
-| `borrador-post.md` | Borrador del post |
-| `resultados-*.json` | Números de cada corrida, por semilla |
-| `figuras/`, `videos/` | Figuras seaborn y videos con iconos |
+| `environment.py` | Entorno vectorizado, 256 partidas en paralelo |
+| `agents.py` | Q-learning tabular, línea base y controles |
+| `post-draft.md` | Borrador del post |
+| `results-*.json` | Números de cada corrida, por semilla |
+| `figures/`, `videos/` | Figuras seaborn y videos con iconos |
 
-El resto de scripts (`barrido.py`, `algoritmos.py`,
-`protocolo_estabilizado.py`, `fictitious_play.py`, `ppo_grpo.py`,
-`monstruo_memoria.py`) son los experimentos de varianza y comparación
-que se cuentan en el post.
+El resto de scripts (`sweep.py`, `stabilized_protocol.py`,
+`fictitious_play.py`, `monster_memory.py`) son los experimentos de
+varianza que se cuentan en el post.
 
 > Las figuras (`.png`) y videos (`.mp4`) se guardan en base64
 > (`.b64`) para versionarlos en el repo. `make decode-assets` los

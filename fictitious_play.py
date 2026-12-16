@@ -26,7 +26,7 @@ Presupuesto idéntico al protocolo estabilizado: 200k pasos simultáneos +
 10 semillas, evaluación voraz de 1,000 episodios con posiciones iniciales
 comunes. Así, cualquier diferencia es del método, no del presupuesto.
 
-Salida: resultados-fictitious.json con semillas individuales.
+Salida: results-fictitious.json con semillas individuales.
 """
 
 import argparse
@@ -35,9 +35,9 @@ import time
 
 import numpy as np
 
-from agentes import _choose
-from entorno import ACTIONS, B, NA, Config, GridEnv
-from protocolo_estabilizado import (
+from agents import _choose
+from environment import ACTIONS, B, NA, Config, GridEnv
+from stabilized_protocol import (
     ALPHA0, ALPHA1, GAMMA, N_EVAL, ROUNDS, TOTAL_STEPS,
     _apply, common_starts, evaluate_crn, resumen,
 )
@@ -202,7 +202,7 @@ def select_by_controls(config, checkpoints, select_starts):
     scores_p, scores_m = [], []
     for _, Qp_c, Qm_c in checkpoints:
         ev_b = evaluate_crn(config, Qp_c, Qm_c, select_starts,
-                            monster="barrido")
+                            monster="sweep")
         ev_a = evaluate_crn(config, Qp_c, Qm_c, select_starts,
                             princess="aleatoria")
         scores_p.append(ev_b["captura_%"])
@@ -218,7 +218,7 @@ def select_by_controls(config, checkpoints, select_starts):
 def evaluate_pair(config, Qp, Qm, starts, nombre):
     """Evaluación final completa de un par, con controles."""
     ev = evaluate_crn(config, Qp, Qm, starts)
-    ev_b = evaluate_crn(config, Qp, Qm, starts, monster="barrido")
+    ev_b = evaluate_crn(config, Qp, Qm, starts, monster="sweep")
     ev_a = evaluate_crn(config, Qp, Qm, starts, princess="aleatoria")
     out = {"aprendida_vs_aprendido": ev, "aprendida_vs_barrido": ev_b,
            "aleatoria_vs_aprendido": ev_a}
@@ -226,7 +226,7 @@ def evaluate_pair(config, Qp, Qm, starts, nombre):
         for speed in (1.5, 2.0):
             out[f"barrido_{speed}x"] = evaluate_crn(
                 Config(monster_speed=speed), Qp, Qm, starts,
-                monster="barrido")
+                monster="sweep")
     return out
 
 
@@ -300,13 +300,13 @@ def run_config(nombre, cfg, seeds, metodos):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=10)
-    ap.add_argument("--out", default="resultados-fictitious.json")
+    ap.add_argument("--out", default="results-fictitious.json")
     args = ap.parse_args()
     seeds = list(range(1, args.seeds + 1))
     t_inicio = time.time()
     resultados = {
         "protocolo": {
-            "base": "mismo presupuesto que protocolo_estabilizado.py",
+            "base": "mismo presupuesto que stabilized_protocol.py",
             "rondas": ROUNDS, "pasos_totales": TOTAL_STEPS,
             "alpha": f"lineal {ALPHA0} -> {ALPHA1}",
             "semillas": seeds, "eval_episodios": N_EVAL,

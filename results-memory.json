@@ -1,0 +1,484 @@
+{
+  "protocolo": {
+    "memoria": "modo fase_previa: fase temporal t % 10 y acción previa en el estado del monstruo (100 x 14 x 10 x 5 = 70000 estados)",
+    "rondas": [
+      [
+        "ambos",
+        200000
+      ],
+      [
+        "princesa",
+        100000
+      ],
+      [
+        "monstruo",
+        100000
+      ],
+      [
+        "princesa",
+        100000
+      ],
+      [
+        "monstruo",
+        100000
+      ],
+      [
+        "princesa",
+        100000
+      ],
+      [
+        "monstruo",
+        100000
+      ],
+      [
+        "princesa",
+        100000
+      ],
+      [
+        "monstruo",
+        100000
+      ],
+      [
+        "princesa",
+        100000
+      ],
+      [
+        "monstruo",
+        100000
+      ]
+    ],
+    "pasos_totales": 1200000,
+    "alpha": "lineal 0.2 -> 0.02",
+    "semillas": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "eval_episodios": 1000,
+    "eval_semilla_posiciones_comunes": 20261215
+  },
+  "aprendida_vs_memoria": {
+    "captura_%": {
+      "media": 1.3,
+      "mediana": 1.2,
+      "iqr": [
+        0.4,
+        1.8
+      ],
+      "rango": [
+        0.0,
+        2.9
+      ],
+      "sd": 1.0
+    },
+    "espera_%": {
+      "media": 40.6,
+      "mediana": 41.6,
+      "iqr": [
+        35.9,
+        44.4
+      ],
+      "rango": [
+        9.5,
+        69.4
+      ],
+      "sd": 15.3
+    },
+    "turnos_media": {
+      "media": 59.7,
+      "mediana": 59.7,
+      "iqr": [
+        59.6,
+        59.9
+      ],
+      "rango": [
+        59.2,
+        60.0
+      ],
+      "sd": 0.3
+    },
+    "monstruo_celdas_unicas": {
+      "media": 19.0,
+      "mediana": 19.2,
+      "iqr": [
+        17.4,
+        21.1
+      ],
+      "rango": [
+        14.6,
+        22.9
+      ],
+      "sd": 2.8
+    },
+    "monstruo_espera_%": {
+      "media": 21.8,
+      "mediana": 22.0,
+      "iqr": [
+        19.3,
+        23.9
+      ],
+      "rango": [
+        17.8,
+        25.6
+      ],
+      "sd": 2.8
+    },
+    "seeds": [
+      {
+        "captura_%": 0.8,
+        "espera_%": 52.3,
+        "turnos_media": 59.8,
+        "monstruo_celdas_unicas": 20.3,
+        "monstruo_espera_%": 17.8
+      },
+      {
+        "captura_%": 2.7,
+        "espera_%": 38.1,
+        "turnos_media": 59.6,
+        "monstruo_celdas_unicas": 21.2,
+        "monstruo_espera_%": 21.4
+      },
+      {
+        "captura_%": 0.2,
+        "espera_%": 41.4,
+        "turnos_media": 59.9,
+        "monstruo_celdas_unicas": 15.4,
+        "monstruo_espera_%": 22.6
+      },
+      {
+        "captura_%": 0.0,
+        "espera_%": 43.3,
+        "turnos_media": 60.0,
+        "monstruo_celdas_unicas": 17.2,
+        "monstruo_espera_%": 25.6
+      },
+      {
+        "captura_%": 1.1,
+        "espera_%": 9.5,
+        "turnos_media": 59.7,
+        "monstruo_celdas_unicas": 14.6,
+        "monstruo_espera_%": 18.9
+      },
+      {
+        "captura_%": 1.9,
+        "espera_%": 41.9,
+        "turnos_media": 59.2,
+        "monstruo_celdas_unicas": 21.8,
+        "monstruo_espera_%": 19.2
+      },
+      {
+        "captura_%": 2.9,
+        "espera_%": 35.2,
+        "turnos_media": 59.2,
+        "monstruo_celdas_unicas": 21.0,
+        "monstruo_espera_%": 19.7
+      },
+      {
+        "captura_%": 1.5,
+        "espera_%": 30.2,
+        "turnos_media": 59.7,
+        "monstruo_celdas_unicas": 18.2,
+        "monstruo_espera_%": 25.6
+      },
+      {
+        "captura_%": 0.2,
+        "espera_%": 69.4,
+        "turnos_media": 59.9,
+        "monstruo_celdas_unicas": 17.8,
+        "monstruo_espera_%": 24.1
+      },
+      {
+        "captura_%": 1.3,
+        "espera_%": 44.8,
+        "turnos_media": 59.7,
+        "monstruo_celdas_unicas": 22.9,
+        "monstruo_espera_%": 23.2
+      }
+    ]
+  },
+  "aprendida_vs_barrido": {
+    "captura_%": {
+      "media": 28.2,
+      "mediana": 27.9,
+      "iqr": [
+        15.8,
+        41.6
+      ],
+      "rango": [
+        12.8,
+        44.2
+      ],
+      "sd": 13.5
+    },
+    "espera_%": {
+      "media": 32.7,
+      "mediana": 34.0,
+      "iqr": [
+        31.1,
+        37.8
+      ],
+      "rango": [
+        7.9,
+        49.0
+      ],
+      "sd": 10.9
+    },
+    "turnos_media": {
+      "media": 48.3,
+      "mediana": 47.1,
+      "iqr": [
+        44.4,
+        52.2
+      ],
+      "rango": [
+        43.6,
+        54.8
+      ],
+      "sd": 4.5
+    },
+    "monstruo_celdas_unicas": {
+      "media": 40.1,
+      "mediana": 40.1,
+      "iqr": [
+        38.4,
+        41.1
+      ],
+      "rango": [
+        35.8,
+        45.9
+      ],
+      "sd": 2.9
+    },
+    "monstruo_espera_%": {
+      "media": 0.0,
+      "mediana": 0.0,
+      "iqr": [
+        0.0,
+        0.0
+      ],
+      "rango": [
+        0.0,
+        0.0
+      ],
+      "sd": 0.0
+    },
+    "seeds": [
+      {
+        "captura_%": 17.8,
+        "espera_%": 33.4,
+        "turnos_media": 52.2,
+        "monstruo_celdas_unicas": 38.5,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 43.2,
+        "espera_%": 39.1,
+        "turnos_media": 43.6,
+        "monstruo_celdas_unicas": 39.3,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 44.2,
+        "espera_%": 30.4,
+        "turnos_media": 43.7,
+        "monstruo_celdas_unicas": 38.4,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 21.6,
+        "espera_%": 33.7,
+        "turnos_media": 48.9,
+        "monstruo_celdas_unicas": 42.9,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 36.7,
+        "espera_%": 7.9,
+        "turnos_media": 45.4,
+        "monstruo_celdas_unicas": 35.8,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 34.2,
+        "espera_%": 37.5,
+        "turnos_media": 44.2,
+        "monstruo_celdas_unicas": 41.1,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 12.9,
+        "espera_%": 37.9,
+        "turnos_media": 53.5,
+        "monstruo_celdas_unicas": 37.6,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 43.9,
+        "espera_%": 34.3,
+        "turnos_media": 44.9,
+        "monstruo_celdas_unicas": 40.9,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 12.8,
+        "espera_%": 49.0,
+        "turnos_media": 54.8,
+        "monstruo_celdas_unicas": 45.9,
+        "monstruo_espera_%": 0.0
+      },
+      {
+        "captura_%": 15.1,
+        "espera_%": 23.8,
+        "turnos_media": 52.0,
+        "monstruo_celdas_unicas": 41.0,
+        "monstruo_espera_%": 0.0
+      }
+    ]
+  },
+  "aleatoria_vs_memoria": {
+    "captura_%": {
+      "media": 25.5,
+      "mediana": 26.0,
+      "iqr": [
+        23.5,
+        26.9
+      ],
+      "rango": [
+        19.0,
+        30.7
+      ],
+      "sd": 3.5
+    },
+    "espera_%": {
+      "media": 22.0,
+      "mediana": 22.0,
+      "iqr": [
+        21.9,
+        22.0
+      ],
+      "rango": [
+        21.9,
+        22.0
+      ],
+      "sd": 0.1
+    },
+    "turnos_media": {
+      "media": 54.0,
+      "mediana": 53.8,
+      "iqr": [
+        53.5,
+        54.5
+      ],
+      "rango": [
+        53.1,
+        55.2
+      ],
+      "sd": 0.7
+    },
+    "monstruo_celdas_unicas": {
+      "media": 17.5,
+      "mediana": 17.4,
+      "iqr": [
+        16.4,
+        19.0
+      ],
+      "rango": [
+        14.7,
+        20.1
+      ],
+      "sd": 1.9
+    },
+    "monstruo_espera_%": {
+      "media": 24.4,
+      "mediana": 24.3,
+      "iqr": [
+        22.2,
+        26.5
+      ],
+      "rango": [
+        20.8,
+        27.9
+      ],
+      "sd": 2.6
+    },
+    "seeds": [
+      {
+        "captura_%": 25.9,
+        "espera_%": 22.0,
+        "turnos_media": 53.9,
+        "monstruo_celdas_unicas": 17.9,
+        "monstruo_espera_%": 20.8
+      },
+      {
+        "captura_%": 26.9,
+        "espera_%": 22.0,
+        "turnos_media": 53.4,
+        "monstruo_celdas_unicas": 18.7,
+        "monstruo_espera_%": 24.2
+      },
+      {
+        "captura_%": 19.0,
+        "espera_%": 21.9,
+        "turnos_media": 55.2,
+        "monstruo_celdas_unicas": 15.0,
+        "monstruo_espera_%": 24.4
+      },
+      {
+        "captura_%": 21.8,
+        "espera_%": 22.0,
+        "turnos_media": 54.8,
+        "monstruo_celdas_unicas": 16.2,
+        "monstruo_espera_%": 27.9
+      },
+      {
+        "captura_%": 22.8,
+        "espera_%": 21.9,
+        "turnos_media": 54.5,
+        "monstruo_celdas_unicas": 14.7,
+        "monstruo_espera_%": 21.4
+      },
+      {
+        "captura_%": 29.5,
+        "espera_%": 21.9,
+        "turnos_media": 53.4,
+        "monstruo_celdas_unicas": 19.8,
+        "monstruo_espera_%": 22.2
+      },
+      {
+        "captura_%": 26.8,
+        "espera_%": 21.9,
+        "turnos_media": 53.8,
+        "monstruo_celdas_unicas": 19.1,
+        "monstruo_espera_%": 22.3
+      },
+      {
+        "captura_%": 26.1,
+        "espera_%": 22.0,
+        "turnos_media": 53.6,
+        "monstruo_celdas_unicas": 16.9,
+        "monstruo_espera_%": 27.4
+      },
+      {
+        "captura_%": 25.7,
+        "espera_%": 22.0,
+        "turnos_media": 54.5,
+        "monstruo_celdas_unicas": 17.0,
+        "monstruo_espera_%": 26.4
+      },
+      {
+        "captura_%": 30.7,
+        "espera_%": 22.0,
+        "turnos_media": 53.1,
+        "monstruo_celdas_unicas": 20.1,
+        "monstruo_espera_%": 26.5
+      }
+    ]
+  }
+}

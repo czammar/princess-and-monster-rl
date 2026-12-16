@@ -13,7 +13,7 @@ VENV_BIN := .venv/bin
 PY := $(VENV_BIN)/python
 
 .PHONY: all check-python-version get-python-version install sync clean help up down \
-	train sweep algoritmos figuras todo estabilizado fictitious ppo-grpo video memoria dqn figuras-dqn dqn-ciegos antes-despues-ciegos figuras-ciegos
+	train sweep figures all-experiments stabilized fictitious video memory dqn figures-dqn dqn-blind before-after-blind figures-blind decode-assets tensorboard
 
 ## Default action by executing `make` (install uv + sync)
 all: install sync
@@ -74,70 +74,62 @@ clean:
 
 ## Train the base game (10x10, radius 2, equal speed) and controls
 train: sync
-	$(PY) entrenar.py
+	$(PY) train.py
 
 ## Run the lever sweep (what advantage does the monster need?)
 sweep: sync
-	$(PY) barrido.py
-
-## Compare Q tabular vs PPO vs discrete SAC
-algoritmos: sync
-	$(PY) algoritmos.py
+	$(PY) sweep.py
 
 ## Run the stabilized protocol (alternating best-response, 10 seeds)
-estabilizado: sync
-	$(PY) protocolo_estabilizado.py --seeds 10
+stabilized: sync
+	$(PY) stabilized_protocol.py --seeds 10
 
 ## Fictitious play + selection by fixed controls (10 seeds)
 fictitious: sync
 	$(PY) fictitious_play.py --seeds 10
 
-## PPO vs PPO with group-normalized advantage (GRPO-style, 5 seeds)
-ppo-grpo: sync
-	$(PY) ppo_grpo.py --seeds 5
-
 ## Mosaic video of the 10 base equilibria (GIF + MP4 in videos/)
 video: sync
-	$(PY) video_equilibrios.py
+	$(PY) equilibria_video.py
 
 ## Train the monster with memory (phase + previous action) + mosaic video
-memoria: sync
-	$(PY) monstruo_memoria.py --seeds 10 --video
+memory: sync
+	$(PY) monster_memory.py --seeds 10 --video
 
-## Deep Q Learning, 10 seeds sin/con memoria + videos (equilibrios y antes/después)
+## Deep Q Learning, 10 seeds without/with memory + videos
 dqn: sync
-	$(PY) dqn.py --seeds 10 --video --antes-despues
+	$(PY) dqn.py --seeds 10 --video --before-after
 
-## Figuras DQN con seaborn (loss/reward, comparación con tabla, algoritmos)
-figuras-dqn: sync
-	$(PY) figuras_dqn.py
+## DQN figures with seaborn (loss/reward, table comparison)
+figures-dqn: sync
+	$(PY) figures_dqn.py
 
-## Deep Q Learning totalmente ciegos (nadie observa al otro), 10 semillas + video
-dqn-ciegos: sync
-	$(PY) dqn_ciegos.py --seeds 10 --video
+## Deep Q Learning, fully blind (nobody observes the other), 10 seeds + video
+dqn-blind: sync
+	$(PY) dqn_blind.py --seeds 10 --video
 
-## Antes/después totalmente ciegos desde checkpoints, sin reentrenar (GIF + MP4)
-antes-despues-ciegos: sync
-	$(PY) dqn_ciegos.py --solo-antes-despues
+## Before/after, fully blind, from checkpoints without retraining
+before-after-blind: sync
+	$(PY) dqn_blind.py --only-before-after
 
-## Figura seaborn: visión local radio 2 vs ceguera total por semilla
-figuras-ciegos: sync
-	$(PY) figuras_ciegos.py
+## Seaborn figure: local vision radius 2 vs total blindness by seed
+figures-blind: sync
+	$(PY) figures_blind.py
 
 ## Serve TensorBoard logs (loss, reward, eval) on http://localhost:6006
 tensorboard: sync
 	$(PY) -m tensorboard.main --logdir runs --port 6006
 
-## Generate the post figures with seaborn from resultados.json
-figuras: sync
-	$(PY) figuras.py
+## Generate the post figures with seaborn from results.json
+figures: sync
+	$(PY) figures.py
 
-## Full pipeline: train + sweep + algorithms + figures
-todo: train sweep algoritmos figuras
+## Full pipeline: train + sweep + figures
+all-experiments: train sweep figures
 
 ## Decode figures and videos from base64 (binaries are stored as .b64 text)
 decode-assets:
-	@for f in figuras/*.png.b64 videos/*.mp4.b64; do \
+	@for f in figures/*.png.b64 videos/*.mp4.b64; do \
 		base64 -d "$$f" > "$${f%.b64}"; \
 	done
-	@echo "✅ Figuras y videos decodificados en figuras/ y videos/"
+	@echo "✅ Figures and videos decoded into figures/ and videos/"

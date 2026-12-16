@@ -3,6 +3,6 @@ runs/
 __pycache__/
 checkpoints/
 *.npy
-figuras/*.png
+figures/*.png
 videos/*.mp4
 videos/*.gif

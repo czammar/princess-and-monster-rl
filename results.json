@@ -1,0 +1,460 @@
+{
+  "base": {
+    "config": "10x10, radio 2, igual velocidad, horizonte 60",
+    "pasos_entrenamiento": 600000,
+    "aprendida_vs_aprendido": {
+      "captura_%": 0.0,
+      "espera_%": 41.4,
+      "turnos_media": 60.0,
+      "seeds": [
+        {
+          "captura_%": 0.0,
+          "espera_%": 56.7,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 31.1,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 36.3,
+          "turnos_media": 60.0
+        }
+      ]
+    },
+    "aprendida_vs_barrido": {
+      "captura_%": 2.3,
+      "espera_%": 18.9,
+      "turnos_media": 58.7,
+      "seeds": [
+        {
+          "captura_%": 1.3,
+          "espera_%": 28.6,
+          "turnos_media": 59.3
+        },
+        {
+          "captura_%": 1.3,
+          "espera_%": 9.8,
+          "turnos_media": 59.3
+        },
+        {
+          "captura_%": 4.2,
+          "espera_%": 18.4,
+          "turnos_media": 57.5
+        }
+      ]
+    },
+    "aprendida_vs_barrido_velocidad": {
+      "1.5x": {
+        "captura_%": 99.6,
+        "espera_%": 31.5,
+        "turnos_media": 22.3,
+        "seeds": [
+          {
+            "captura_%": 100.0,
+            "espera_%": 46.4,
+            "turnos_media": 26.7
+          },
+          {
+            "captura_%": 98.9,
+            "espera_%": 18.6,
+            "turnos_media": 20.0
+          },
+          {
+            "captura_%": 100.0,
+            "espera_%": 29.6,
+            "turnos_media": 20.1
+          }
+        ]
+      },
+      "2.0x": {
+        "captura_%": 100.0,
+        "espera_%": 30.3,
+        "turnos_media": 16.0,
+        "seeds": [
+          {
+            "captura_%": 100.0,
+            "espera_%": 43.7,
+            "turnos_media": 19.3
+          },
+          {
+            "captura_%": 100.0,
+            "espera_%": 17.5,
+            "turnos_media": 14.2
+          },
+          {
+            "captura_%": 100.0,
+            "espera_%": 29.8,
+            "turnos_media": 14.4
+          }
+        ]
+      }
+    },
+    "aleatoria_vs_aprendido": {
+      "captura_%": 46.0,
+      "espera_%": 22.1,
+      "turnos_media": 45.1,
+      "seeds": [
+        {
+          "captura_%": 46.3,
+          "espera_%": 22.2,
+          "turnos_media": 45.9
+        },
+        {
+          "captura_%": 49.0,
+          "espera_%": 21.8,
+          "turnos_media": 43.1
+        },
+        {
+          "captura_%": 42.6,
+          "espera_%": 22.2,
+          "turnos_media": 46.3
+        }
+      ]
+    },
+    "curva_semilla_1": [
+      {
+        "pasos": 50176,
+        "captura_%": 0.0,
+        "espera_%": 70.5,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 100096,
+        "captura_%": 0.0,
+        "espera_%": 47.6,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 150016,
+        "captura_%": 0.2,
+        "espera_%": 33.1,
+        "turnos_media": 59.9
+      },
+      {
+        "pasos": 200192,
+        "captura_%": 0.0,
+        "espera_%": 42.3,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 250112,
+        "captura_%": 0.6,
+        "espera_%": 32.5,
+        "turnos_media": 59.7
+      },
+      {
+        "pasos": 300032,
+        "captura_%": 0.0,
+        "espera_%": 52.8,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 350208,
+        "captura_%": 0.0,
+        "espera_%": 41.1,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 400128,
+        "captura_%": 0.0,
+        "espera_%": 62.3,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 450048,
+        "captura_%": 1.2,
+        "espera_%": 43.6,
+        "turnos_media": 59.5
+      },
+      {
+        "pasos": 500224,
+        "captura_%": 0.2,
+        "espera_%": 22.8,
+        "turnos_media": 59.9
+      },
+      {
+        "pasos": 550144,
+        "captura_%": 0.0,
+        "espera_%": 49.2,
+        "turnos_media": 60.0
+      },
+      {
+        "pasos": 600064,
+        "captura_%": 0.0,
+        "espera_%": 55.6,
+        "turnos_media": 60.0
+      }
+    ]
+  },
+  "palancas": {
+    "Igual velocidad (base)": {
+      "captura_%": 0.0,
+      "espera_%": 41.4,
+      "turnos_media": 60.0,
+      "seeds": [
+        {
+          "captura_%": 0.0,
+          "espera_%": 56.7,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 31.1,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 36.3,
+          "turnos_media": 60.0
+        }
+      ]
+    },
+    "Monstruo 1.5x velocidad": {
+      "captura_%": 3.7,
+      "espera_%": 61.0,
+      "turnos_media": 58.0,
+      "seeds": [
+        {
+          "captura_%": 5.2,
+          "espera_%": 53.8,
+          "turnos_media": 57.3
+        },
+        {
+          "captura_%": 3.5,
+          "espera_%": 71.0,
+          "turnos_media": 58.1
+        },
+        {
+          "captura_%": 2.3,
+          "espera_%": 58.1,
+          "turnos_media": 58.7
+        }
+      ]
+    },
+    "Monstruo 2x velocidad": {
+      "captura_%": 2.5,
+      "espera_%": 46.3,
+      "turnos_media": 58.7,
+      "seeds": [
+        {
+          "captura_%": 2.8,
+          "espera_%": 37.9,
+          "turnos_media": 58.5
+        },
+        {
+          "captura_%": 0.9,
+          "espera_%": 59.8,
+          "turnos_media": 59.5
+        },
+        {
+          "captura_%": 3.7,
+          "espera_%": 41.1,
+          "turnos_media": 58.0
+        }
+      ]
+    },
+    "Dos monstruos": {
+      "captura_%": 1.3,
+      "espera_%": 44.9,
+      "turnos_media": 59.4,
+      "seeds": [
+        {
+          "captura_%": 1.4,
+          "espera_%": 45.3,
+          "turnos_media": 59.4
+        },
+        {
+          "captura_%": 0.8,
+          "espera_%": 47.5,
+          "turnos_media": 59.6
+        },
+        {
+          "captura_%": 1.7,
+          "espera_%": 41.8,
+          "turnos_media": 59.2
+        }
+      ]
+    },
+    "Princesa visión radio 1": {
+      "captura_%": 3.1,
+      "espera_%": 40.2,
+      "turnos_media": 58.6,
+      "seeds": [
+        {
+          "captura_%": 2.3,
+          "espera_%": 40.4,
+          "turnos_media": 58.9
+        },
+        {
+          "captura_%": 0.4,
+          "espera_%": 29.3,
+          "turnos_media": 59.8
+        },
+        {
+          "captura_%": 6.6,
+          "espera_%": 50.9,
+          "turnos_media": 57.0
+        }
+      ]
+    },
+    "Captura a distancia 1": {
+      "captura_%": 3.7,
+      "espera_%": 27.9,
+      "turnos_media": 58.0,
+      "seeds": [
+        {
+          "captura_%": 2.4,
+          "espera_%": 34.2,
+          "turnos_media": 58.7
+        },
+        {
+          "captura_%": 8.4,
+          "espera_%": 21.8,
+          "turnos_media": 55.6
+        },
+        {
+          "captura_%": 0.4,
+          "espera_%": 27.6,
+          "turnos_media": 59.8
+        }
+      ]
+    },
+    "Monstruo visión radio 4": {
+      "captura_%": 0.0,
+      "espera_%": 46.0,
+      "turnos_media": 60.0,
+      "seeds": [
+        {
+          "captura_%": 0.0,
+          "espera_%": 38.1,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 57.2,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 42.7,
+          "turnos_media": 60.0
+        }
+      ]
+    },
+    "Cuadrícula 6x6": {
+      "captura_%": 0.0,
+      "espera_%": 44.7,
+      "turnos_media": 60.0,
+      "seeds": [
+        {
+          "captura_%": 0.0,
+          "espera_%": 64.7,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 24.8,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 44.6,
+          "turnos_media": 60.0
+        }
+      ]
+    },
+    "Monstruo sabe la distancia": {
+      "captura_%": 0.0,
+      "espera_%": 41.7,
+      "turnos_media": 60.0,
+      "seeds": [
+        {
+          "captura_%": 0.0,
+          "espera_%": 52.3,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 37.5,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 35.4,
+          "turnos_media": 60.0
+        }
+      ]
+    }
+  },
+  "algoritmos": {
+    "Q tabular": {
+      "captura_%": 0.1,
+      "espera_%": 43.2,
+      "turnos_media": 60.0,
+      "seeds": [
+        {
+          "captura_%": 0.2,
+          "espera_%": 55.4,
+          "turnos_media": 59.9
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 35.9,
+          "turnos_media": 60.0
+        },
+        {
+          "captura_%": 0.0,
+          "espera_%": 38.3,
+          "turnos_media": 60.0
+        }
+      ]
+    },
+    "PPO": {
+      "captura_%": 9.6,
+      "espera_%": 35.8,
+      "turnos_media": 55.9,
+      "seeds": [
+        {
+          "captura_%": 9.7,
+          "espera_%": 33.6,
+          "turnos_media": 55.6
+        },
+        {
+          "captura_%": 10.8,
+          "espera_%": 30.7,
+          "turnos_media": 55.7
+        },
+        {
+          "captura_%": 8.3,
+          "espera_%": 43.1,
+          "turnos_media": 56.3
+        }
+      ]
+    },
+    "SAC discreto": {
+      "captura_%": 8.2,
+      "espera_%": 26.4,
+      "turnos_media": 57.5,
+      "seeds": [
+        {
+          "captura_%": 2.5,
+          "espera_%": 21.6,
+          "turnos_media": 58.8
+        },
+        {
+          "captura_%": 17.6,
+          "espera_%": 35.5,
+          "turnos_media": 55.6
+        },
+        {
+          "captura_%": 4.4,
+          "espera_%": 22.2,
+          "turnos_media": 58.1
+        }
+      ]
+    }
+  }
+}
