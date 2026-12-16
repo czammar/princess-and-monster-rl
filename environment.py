@@ -1,26 +1,11 @@
-"""Entorno: la princesa y el monstruo en una cuadrícula (cuarto oscuro).
+"""Environment: princess and monster on a grid (dark room).
 
-Versión clásica del problema de Isaacs (1965), discretizada: cuadrícula
-``n x n``, ambos agentes ciegos más allá de un radio de visión (distancia
-Manhattan), la princesa mueve primero y la captura ocurre cuando comparten
-celda tras un movimiento. Si la princesa sobrevive el horizonte, gana el
-episodio. Sin metas: como en el problema clásico, el pago es el tiempo de
-captura.
-
-El entorno es vectorizado (``B`` partidas en paralelo con NumPy) y
-configurable para el barrido de palancas: velocidad del monstruo, radios de
-visión, radio de captura, tamaño de la cuadrícula, dos monstruos o un
-monstruo que siempre sabe la distancia Manhattan a la princesa.
-
-Estado de cada agente: (mi celda, posición relativa del otro si está dentro
-de mi radio de visión; si no, UNKNOWN). Con radio 2 en 10x10 son
-100 x 14 = 1,400 estados. Acciones: quedarse + 4 direcciones (enmascaradas
-en los bordes).
-
-Recompensas: princesa +1 por turno vivo, -10 si la capturan, +10 si
-sobrevive el horizonte. Monstruo: espejo (-1 por turno, +10 captura,
--10 si ella sobrevive).
-"""
+Discretized classic Isaacs (1965) problem: n x n grid, both agents blind
+beyond a Manhattan vision radius, princess moves first, capture on
+sharing a cell after a move, survival to the horizon wins the episode.
+Vectorized over B parallel games; configurable monster speed, vision and
+capture radii, grid size, monster count, and distance knowledge.
+Rewards: princess +1/turn, -10 captured, +10 survival; monster mirrored."""
 
 from dataclasses import dataclass
 
@@ -32,7 +17,9 @@ B = 256  # partidas en paralelo
 
 
 def make_offsets(radius):
-    """Offsets (dr, dc) con distancia Manhattan <= radius, y su índice."""
+    """Offsets (dr, dc) within Manhattan radius, and their index.
+    
+    Args: radius. Returns: (offset list, offset-to-index dict)."""
     offs = [(dr, dc) for dr in range(-radius, radius + 1)
             for dc in range(-radius, radius + 1)
             if abs(dr) + abs(dc) <= radius]
@@ -41,6 +28,7 @@ def make_offsets(radius):
 
 @dataclass
 class Config:
+    """Game configuration: grid size, horizon, vision/capture radii, monsters, speed."""
     n: int = 10
     horizon: int = 60
     radius_p: int = 2
@@ -52,7 +40,11 @@ class Config:
 
 
 class GridEnv:
+    """Vectorized grid environment holding B parallel games."""
     def __init__(self, config: Config, rng: np.random.Generator):
+        """Initialize state arrays and reset all games.
+        
+        Args: config and RNG."""
         self.cfg = config
         self.rng = rng
         _, self.off_idx_p = make_offsets(config.radius_p)
@@ -70,6 +62,9 @@ class GridEnv:
 
     # ---------------------------------------------------------- utilidades
     def reset(self, idx):
+        """Reset the given games to random starts at minimum separation.
+        
+        Args: indices of games to reset."""
         n = self.cfg.n
         min_d = max(4, n - 2)
         for i in idx:
@@ -81,7 +76,10 @@ class GridEnv:
             self.p[i], self.m[i], self.t[i] = p, ms, 0
 
     def _obs_idx(self, me, other, radius, off_idx):
-        """Índice de observación del otro desde `me` (arreglos (B,2))."""
+        """Observation index of the other agent seen from `me` (arrays (B, 2)).
+        
+        Args: own positions, other positions, radius, offset index dict.
+        Returns: observation index per game (UNKNOWN when out of radius)."""
         d = other - me
         out = np.full(B, len(off_idx), int)        # UNKNOWN
         for (dr, dc), k in off_idx.items():
@@ -89,6 +87,7 @@ class GridEnv:
         return out
 
     def observe_p(self):
+        """Encode princess states. Returns: state index per game."""
         s = self.p[:, 0] * self.cfg.n + self.p[:, 1]
         for k in range(self.cfg.n_monsters):
             s = s * self.nobs_p + self._obs_idx(
@@ -96,6 +95,7 @@ class GridEnv:
         return s
 
     def observe_m(self, k=0):
+        """Encode monster states. Args: monster index. Returns: state index per game."""
         mk = self.m[:, k]
         s = (mk[:, 0] * self.cfg.n + mk[:, 1]) * self.nobs_m + self._obs_idx(
             mk, self.p, self.cfg.radius_m, self.off_idx_m)
@@ -105,7 +105,9 @@ class GridEnv:
         return s
 
     def mask(self, pos):
-        """Acciones válidas (B, NA) para posiciones (B, 2)."""
+        """Valid actions (B, NA) for positions (B, 2).
+        
+        Args: positions. Returns: boolean mask, False where a move leaves the grid."""
         mk = np.ones((B, NA), bool)
         for a, (dr, dc) in enumerate(ACTIONS):
             mk[:, a] = ((0 <= pos[:, 0] + dr) & (pos[:, 0] + dr < self.cfg.n)
@@ -113,11 +115,14 @@ class GridEnv:
         return mk
 
     def captured(self):
+        """Check capture in every game. Returns: boolean array, True if captured."""
         d = np.abs(self.m - self.p[:, None, :]).sum(2)   # (B, n_monsters)
         return (d <= self.cfg.capture_radius).any(1)
 
     def monster_submoves(self, t):
-        """Movimientos del monstruo en el turno t (1-indexado)."""
+        """Monster moves on turn t (1-indexed), from its speed.
+        
+        Args: turn number. Returns: 1 or 2 submoves."""
         speed = self.cfg.monster_speed
         if speed >= 2:
             return 2
@@ -127,10 +132,10 @@ class GridEnv:
 
     # ------------------------------------------- simultaneous step
     def step_simultaneous(self, ap, am):
-        """Ambos mueven a la vez (solo configuración base, un monstruo).
-
-        Devuelve (recompensa princesa, recompensa monstruo, done, captura).
-        """
+        """Both agents move at once (base config, one monster only).
+        
+        Args: princess and monster action arrays.
+        Returns: (princess reward, monster reward, done, captured) arrays."""
         self.t += 1
         rp, rm = np.ones(B), -np.ones(B)
         done = np.zeros(B, bool)

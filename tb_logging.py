@@ -1,25 +1,16 @@
-"""Registro de entrenamiento en TensorBoard.
+"""TensorBoard training logger.
 
-Acumula, por agente, el error TD al cuadrado de cada actualización Q
-(la "loss" de Bellman: (target - Q(s,a))^2) y el retorno de los episodios
-que terminan, y los vuelca como escalares cada `log_every` pasos:
-
-- loss/princesa, loss/monstruo          MSE del error TD en la ventana
-- reward/princesa, reward/monstruo      retorno medio por episodio terminado
-                                        en la ventana (average reward)
-- eval/captura_%, eval/espera_%         evaluación voraz periódica
-- hiper/epsilon, hiper/alpha            hiperparámetros vigentes
-
-El retorno de un episodio suma las recompensas por turno del juego:
-princesa +1 por turno, -10 si la capturan, +10 si sobrevive el horizonte;
-monstruo -1 por turno, +10 si captura, -10 si ella sobrevive.
-"""
+Accumulates per-agent squared TD errors and finished-episode returns,
+flushing scalars periodically: loss and average reward per agent,
+periodic greedy evaluation (capture/waiting %), and hyperparameters."""
 
 import os
 
 
 class Registro:
+    """Accumulates training metrics and writes them as TensorBoard scalars."""
     def __init__(self, run_dir):
+        """Open the TensorBoard writer. Args: run directory."""
         from torch.utils.tensorboard import SummaryWriter
         os.makedirs(run_dir, exist_ok=True)
         self.writer = SummaryWriter(log_dir=run_dir)
@@ -29,17 +20,24 @@ class Registro:
         self._ret = {"princesa": [], "monstruo": []}
 
     def td(self, agente, sse, n):
-        """Acumula suma de errores TD al cuadrado y conteo de una actualización."""
+        """Accumulate squared TD error sum and count from one update.
+        
+        Args: agent name, squared-error sum, count."""
         if n:
             self._sse[agente] += float(sse)
             self._n[agente] += int(n)
 
     def episodio(self, ret_p, ret_m):
-        """Registra retornos de episodios terminados (arreglos o listas)."""
+        """Record returns of finished episodes.
+        
+        Args: princess returns and monster returns (arrays or lists)."""
         self._ret["princesa"].extend(float(x) for x in ret_p)
         self._ret["monstruo"].extend(float(x) for x in ret_m)
 
     def volcar(self, paso, epsilon=None, alpha=None, lr=None):
+        """Flush windowed loss/reward means and hyperparameters to TensorBoard.
+        
+        Args: step, and optional epsilon/alpha/learning-rate values."""
         for agente in ("princesa", "monstruo"):
             if self._n[agente]:
                 self.writer.add_scalar(
@@ -59,9 +57,13 @@ class Registro:
         self.writer.flush()
 
     def evaluacion(self, paso, ev):
+        """Log periodic greedy evaluation metrics.
+        
+        Args: step and eval dict with capture/waiting percentages."""
         self.writer.add_scalar("eval/captura_%", ev["captura_%"], paso)
         self.writer.add_scalar("eval/espera_%", ev["espera_%"], paso)
         self.writer.flush()
 
     def cerrar(self):
+        """Close the TensorBoard writer."""
         self.writer.close()

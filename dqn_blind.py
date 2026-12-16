@@ -1,41 +1,9 @@
-"""Deep Q Learning con ceguera total: nadie observa al otro, nunca.
+"""Deep Q Learning under total blindness: neither agent ever observes the other.
 
-La versión fiel al problema clásico de Isaacs y Gal: en el cuarto oscuro
-ninguno de los dos sabe dónde está el otro, ni de cerca ni de lejos. A
-diferencia de dqn.py (visión local de radio 2, una extensión), aquí las
-features de AMBOS agentes son solo memoria de sus propios actos:
-
-- posición propia normalizada a [-1, 1] (conocen la forma del cuarto y
-  dónde están ellos, como en el problema clásico),
-- reloj interno: fase temporal t % 10 como (sin, cos), para poder
-  ejecutar estrategias dependientes del tiempo (esperar un tiempo y
-  repetir, como Gal; barrer por tramos, como el monstruo clásico),
-- acción previa en one-hot.
-
-Nada del otro: ni distancia, ni dirección, ni bandera de visión. La
-estrategia de cada quien solo puede ser una distribución sobre dónde
-estar y cuánto esperar, que es exactamente el juego original.
-
-Mismo DQN y protocolo que dqn.py: MLP 128-128, replay 120k, red
-objetivo cada 500 actualizaciones, loss Huber, Adam lr 7e-4, recompensas
-de entrenamiento escaladas /10, best-response alternado 1.2M
-pasos/semilla, evaluación voraz de 1,000 partidas con posiciones
-iniciales comunes, TensorBoard (loss y average reward por agente,
-captura/espera en evaluación).
-
-Controles: princesa aleatoria contra el monstruo aprendido, y monstruo
-de barrido sistemático (serpiente, sin persecución: también es ciego, su
-ruta es predeterminada) a 1x/1.5x/2x contra la princesa ciega, que sin
-visión no puede huir de él.
-
-Salida: results-blind.json, runs/dqn-blind-semillaN, checkpoints en
-checkpoints/dqn-blind-semillaN.pt y, con --video, el mosaico 2x5
-videos/equilibria-blind.gif/.mp4 con iconos corona/monstruo. Con
---only-before-after (sin reentrenar, desde checkpoints) renderiza
-videos/before-after-blind.gif/.mp4: redes recién inicializadas con
-epsilon=0.9 contra las mismas redes entrenadas y voraces, semillas 1-3,
-mismas posiciones iniciales, sin rombo de visión.
-"""
+Faithful to the classic Isaacs/Gal problem. Features are only own
+normalized position, an internal clock phase (t % 10 as sin/cos), and the
+previous action. Same DQN and alternating best-response protocol as
+dqn.py, with random-princess and blind snake-sweep controls."""
 
 import argparse
 import json
@@ -56,7 +24,10 @@ DIM = 9  # posición (2) + fase sin/cos (2) + acción previa one-hot (5)
 
 
 def features_ciegas(pos, t, previa, n=10):
-    """(B,9): solo lo propio. Sin ninguna información del otro."""
+    """Build (B, 9) blind features: own position, clock phase, previous action.
+    
+    Args: own positions, turn counters, previous actions, grid size.
+    Returns: float32 feature array with no information about the other agent."""
     pos_n = pos / (n - 1) * 2 - 1
     fase = 2 * np.pi * (t % PERIODO) / PERIODO
     extra = np.concatenate([
@@ -69,7 +40,10 @@ def features_ciegas(pos, t, previa, n=10):
 # -------------------------------------------------------------- entrenamiento
 def train_ciegos(config: Config, seed=1, rounds=ROUNDS, registro=None,
                  log_every=10_000, starts_eval=None, verbose=False):
-    """Best-response alternado con DQN y ceguera total."""
+    """Train both blind agents by alternating best response.
+    
+    Args: config, seed, rounds, optional logger/eval starts.
+    Returns: (princess agent, monster agent)."""
     rng = np.random.default_rng(seed)
     env = GridEnv(config, rng)
     ap_net = AgenteDQN(DIM, seed * 100 + 1)
@@ -81,6 +55,9 @@ def train_ciegos(config: Config, seed=1, rounds=ROUNDS, registro=None,
     next_log, next_eval = log_every, 200_000
 
     def store(agente, pend, r, s2, mask2, done, active):
+        """Store a pending transition in an agent's replay buffer, scaling rewards.
+        
+        Args: agent, pending dict, reward, next features/mask, done and active masks."""
         agente.replay.add(pend["s"], pend["a"],
                           np.full(B, r, np.float32) * REWARD_SCALE
                           if np.isscalar(r) else r * REWARD_SCALE,
@@ -189,7 +166,11 @@ def train_ciegos(config: Config, seed=1, rounds=ROUNDS, registro=None,
 # ---------------------------------------------------------------- evaluación
 def evaluate_ciegos(config, ap_net, am_net, starts, monster="aprendido",
                     princess="aprendida", monster_speed=1.0):
-    """Evaluación voraz CRN + cobertura. El barrido no persigue: es ciego."""
+    """Greedy evaluation on common starts, with coverage metrics.
+    
+    Args: config, both agents, start positions, policy names (the sweep
+    monster does not chase: it is blind too), and monster speed.
+    Returns: dict with capture %, waiting %, mean length, and coverage."""
     rng = np.random.default_rng(EVAL_SEED + 1)
     env = GridEnv(config, np.random.default_rng(0))
     path = _snake_path(config.n)
@@ -198,6 +179,9 @@ def evaluate_ciegos(config, ap_net, am_net, starts, monster="aprendido",
     next_start = 0
 
     def assign(idx):
+        """Assign the next common start positions to the given game slots.
+        
+        Args: indices of finished games to refill."""
         nonlocal next_start
         for i in idx:
             if next_start >= len(starts):
@@ -309,6 +293,10 @@ def evaluate_ciegos(config, ap_net, am_net, starts, monster="aprendido",
 
 
 def simular_ciegos(ap_net, am_net, p0, m0, turnos=60, eps=0.0, rng_seed=0):
+    """Simulate one totally blind game from fixed starts.
+    
+    Args: both agents, princess/monster start cells, turns, epsilon, RNG seed.
+    Returns: (princess trajectory, monster trajectory, capture turn or None)."""
     cfg = Config()
     env = GridEnv(cfg, np.random.default_rng(0))
     env.p[:] = p0
@@ -342,7 +330,11 @@ def simular_ciegos(ap_net, am_net, p0, m0, turnos=60, eps=0.0, rng_seed=0):
 
 
 def render_video_ciegos(partidas, turnos=60):
-    """Mosaico 2x5 con iconos, sin rombo de visión: nadie ve a nadie."""
+    """Render the 2x5 equilibria mosaic video, with no vision diamond.
+    
+    Args: games as (seed, princess trajectory, monster trajectory, capture
+    turn, eval dict) and turn count.
+    Writes videos/equilibria-blind.gif/.mp4."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -380,6 +372,7 @@ def render_video_ciegos(partidas, turnos=60):
     fig.subplots_adjust(hspace=0.55)
 
     def frame(t):
+        """Draw one animation frame. Args: turn index. Returns: empty artist list."""
         turno_txt.set_text(f"turno {t} de {turnos}   ·   princesa con "
                            f"corona   ·   monstruo ciego   ·   "
                            f"ninguno ve al otro")
@@ -412,14 +405,10 @@ def render_video_ciegos(partidas, turnos=60):
 
 
 def render_before_after_ciegos(filas, turnos=60):
-    """Antes/después ciegos: filas = [(seed, tray_antes, tray_despues, ev)].
-
-    Izquierda: redes recién inicializadas con epsilon=0.9 (casi al azar,
-    como al inicio del entrenamiento). Derecha: las mismas redes ya
-    entrenadas, voraces. Misma semilla y mismas posiciones iniciales,
-    sincronizados por turno, iconos corona/monstruo y SIN rombo de
-    visión: ninguno observa al otro en ningún panel.
-    """
+    """Render the blind before/after video (untrained vs trained networks).
+    
+    Args: rows of (seed, before trajectory, after trajectory, eval dict)
+    and turn count. Writes videos/before-after-blind.gif/.mp4."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -472,6 +461,7 @@ def render_before_after_ciegos(filas, turnos=60):
     fig.subplots_adjust(hspace=0.65, wspace=0.18)
 
     def frame(t):
+        """Draw one animation frame. Args: turn index. Returns: empty artist list."""
         turno_txt.set_text(f"turno {t} de {turnos}   ·   princesa con "
                            f"corona   ·   monstruo ciego   ·   "
                            f"ninguno ve al otro")
@@ -512,12 +502,9 @@ def render_before_after_ciegos(filas, turnos=60):
 
 def generate_before_after_blind(seeds=(1, 2, 3),
                                  resultados="results-blind.json"):
-    """Antes/después desde checkpoints, sin reentrenar.
-
-    Las redes «antes» se reinicializan con la misma semilla de init que
-    usó el entrenamiento (seed*100+1/+2) y juegan con epsilon=0.9; las
-    «después» cargan checkpoints/dqn-blind-semillaN.pt y juegan voraces.
-    """
+    """Regenerate the before/after video from checkpoints, without retraining.
+    
+    Args: seeds and results JSON path. Returns: rows used for rendering."""
     with open(resultados) as f:
         evs = json.load(f)["aprendida_vs_aprendido"]["seeds"]
     filas = []
@@ -547,6 +534,7 @@ def generate_before_after_blind(seeds=(1, 2, 3),
 
 
 def main():
+    """CLI entry point: train seeds, evaluate, save results and optional videos."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=10)
     ap.add_argument("--video", action="store_true")

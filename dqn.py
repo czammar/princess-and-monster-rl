@@ -1,41 +1,10 @@
-"""Deep Q Learning (DQN) para la princesa y el monstruo en cuadrícula.
+"""Deep Q Learning for the princess and monster on a 10x10 grid.
 
-Mismo juego que el resto del proyecto: cuadrícula 10x10, ambos ciegos más
-allá de radio 2 (Manhattan), horizonte 60, la princesa mueve primero y el
-monstruo responde, recompensas princesa +1/turno, -10 captura, +10
-sobrevivir; monstruo espejo. Lo que cambia es el algoritmo protagonista:
-en vez de una tabla Q exacta sobre 1,400 estados, cada agente es una red
-neuronal que aproxima Q(s, a) desde features, entrenada con replay buffer
-y red objetivo (DQN clásico, Mnih et al. 2015).
-
-Features (documentadas, sin información extra sobre el otro):
-- princesa (5): su posición normalizada a [-1, 1], bandera "lo veo"
-  (distancia Manhattan <= 2) y desplazamiento relativo al monstruo
-  dividido entre 2 si lo ve; ceros si no lo ve.
-- monstruo without memory (5): lo mismo, espejo.
-- monstruo with memory (12): lo anterior + fase temporal t % 10 como
-  (sin, cos) y su acción previa en one-hot. Es memoria de sus propios
-  actos, no información sobre la princesa: la misma extensión que en
-  monster_memory.py, ahora como features de la red.
-
-Transiciones secuenciales fieles al turno: la transición de la princesa
-va de su estado al inicio del turno a su estado al inicio del siguiente
-(el monstruo ya respondió); la del monstruo va de su estado tras el
-movimiento de ella a su siguiente estado de decisión. Recompensas de
-entrenamiento escaladas /10 por estabilidad numérica (el retorno que se
-registra en TensorBoard es el original, sin escalar).
-
-Protocolo: el mismo best-response alternado del protocolo estabilizado
-(200k pasos simultáneos + 10 rondas de 100k alternando quién aprende,
-termina el monstruo), para comparar contra la tabla en igualdad de
-presupuesto de entorno. ε-greedy decayendo dentro de cada ronda, red
-objetivo sincronizada cada 500 actualizaciones, loss Huber, Adam.
-
-Salida: results-dqn.json (without memory y with memory, semillas
-individuales, controles barrido 1x/1.5x/2x y princesa aleatoria), logs
-TensorBoard en runs/dqn-*-semillaN y, con --video, el mosaico 2x5 de
-videos/equilibria-dqn.gif/.mp4 (versión with memory, la que busca).
-"""
+Local-vision extension: each agent sees the other only within Manhattan
+radius 2. Features are own normalized position, a sees-flag, and the
+relative displacement when visible; the memory monster adds time phase
+and its previous action. Alternating best-response training with replay
+buffer and target network (Mnih et al., 2015)."""
 
 import argparse
 import json
@@ -66,7 +35,10 @@ torch.set_num_threads(2)  # en CPU, 4 hilos rinden peor en redes chicas
 
 # ---------------------------------------------------------------- features
 def features(pos, other, n=10, radius=2):
-    """(B,5): posición propia en [-1,1], bandera veo, desplazamiento/2."""
+    """Build (B, 5) features: own position in [-1, 1], sees-flag, displacement/radius.
+    
+    Args: own positions, other positions, grid size, vision radius.
+    Returns: float32 feature array."""
     pos_n = pos / (n - 1) * 2 - 1
     rel = other - pos
     sees = (np.abs(rel).sum(1) <= radius).astype(np.float32)
@@ -75,6 +47,10 @@ def features(pos, other, n=10, radius=2):
 
 
 def features_m(env, memoria, previa):
+    """Build monster features, optionally with own-act memory.
+    
+    Args: env, memory flag, previous actions.
+    Returns: (B, 5) features, or (B, 12) with time phase and previous action."""
     base = features(env.m[:, 0], env.p, env.cfg.n, env.cfg.radius_m)
     if not memoria:
         return base
@@ -87,12 +63,15 @@ def features_m(env, memoria, previa):
 
 
 def dim_m(memoria):
+    """Feature dimension of the monster. Args: memory flag. Returns: 12 or 5."""
     return 12 if memoria else 5
 
 
 # ------------------------------------------------------------------- agente
 class QNet(nn.Module):
+    """MLP Q-network: two hidden layers of 128 units, one output per action."""
     def __init__(self, dim):
+        """Build the network. Args: input feature dimension."""
         super().__init__()
         self.body = nn.Sequential(
             nn.Linear(dim, HIDDEN), nn.ReLU(),
@@ -100,11 +79,14 @@ class QNet(nn.Module):
             nn.Linear(HIDDEN, NA))
 
     def forward(self, x):
+        """Forward pass. Args: feature batch. Returns: Q values per action."""
         return self.body(x)
 
 
 class Replay:
+    """Fixed-capacity circular replay buffer of transitions."""
     def __init__(self, dim, cap=REPLAY_CAP):
+        """Allocate buffer arrays. Args: feature dimension and capacity."""
         self.s = np.zeros((cap, dim), np.float32)
         self.a = np.zeros(cap, np.int64)
         self.r = np.zeros(cap, np.float32)
@@ -114,6 +96,9 @@ class Replay:
         self.cap, self.n, self.ptr = cap, 0, 0
 
     def add(self, s, a, r, s2, mask2, done, active):
+        """Store active transitions, overwriting the oldest when full.
+        
+        Args: states, actions, rewards, next states/masks, done flags, active mask."""
         idx = np.where(active)[0]
         if len(idx) == 0:
             return
@@ -124,13 +109,19 @@ class Replay:
         self.n = min(self.n + len(idx), self.cap)
 
     def sample(self, rng, batch=BATCH):
+        """Sample a uniform random batch.
+        
+        Args: RNG and batch size.
+        Returns: (states, actions, rewards, next states, next masks, done flags)."""
         idx = rng.integers(0, self.n, size=batch)
         return (self.s[idx], self.a[idx], self.r[idx], self.s2[idx],
                 self.mask2[idx], self.done[idx])
 
 
 class AgenteDQN:
+    """DQN agent: online/target networks, Adam optimizer, and replay buffer."""
     def __init__(self, dim, seed):
+        """Initialize networks and optimizer. Args: feature dimension and seed."""
         torch.manual_seed(seed)
         self.online = QNet(dim)
         self.target = QNet(dim)
@@ -142,6 +133,10 @@ class AgenteDQN:
         self.updates = 0
 
     def act(self, feats, mask, eps, rng):
+        """Pick epsilon-greedy actions from features.
+        
+        Args: feature batch, valid-action mask, epsilon, RNG.
+        Returns: action index per game."""
         with torch.no_grad():
             q = self.online(torch.as_tensor(feats)).numpy()
         q = np.where(mask, q, -1e9)
@@ -152,7 +147,9 @@ class AgenteDQN:
         return a
 
     def update(self, rng):
-        """Una actualización DQN. Devuelve (loss Huber media, batch)."""
+        """Run one DQN gradient update on a replay batch.
+        
+        Args: RNG. Returns: (mean Huber loss, batch size)."""
         s, a, r, s2, mask2, done = self.replay.sample(rng)
         s_t, a_t = torch.as_tensor(s), torch.as_tensor(a)
         r_t = torch.as_tensor(r)
@@ -176,7 +173,10 @@ class AgenteDQN:
 def train_dqn(config: Config, seed=1, memoria=False, rounds=ROUNDS,
               registro=None, log_every=10_000, starts_eval=None,
               updates_per_iter=UPDATES_PER_ITER, verbose=False):
-    """Best-response alternado con DQN. Devuelve (agente_p, agente_m)."""
+    """Train both agents by alternating best response with DQN.
+    
+    Args: config, seed, monster-memory flag, rounds, optional logger/eval starts.
+    Returns: (princess agent, monster agent)."""
     rng = np.random.default_rng(seed)
     env = GridEnv(config, rng)
     ap_net = AgenteDQN(5, seed * 100 + 1)
@@ -188,6 +188,9 @@ def train_dqn(config: Config, seed=1, memoria=False, rounds=ROUNDS,
     next_log, next_eval = log_every, 200_000
 
     def store(agente, pend, r, s2, mask2, done, active):
+        """Store a pending transition in an agent's replay buffer, scaling rewards.
+        
+        Args: agent, pending dict, reward, next features/mask, done and active masks."""
         agente.replay.add(pend["s"], pend["a"],
                           np.full(B, r, np.float32) * REWARD_SCALE
                           if np.isscalar(r) else r * REWARD_SCALE,
@@ -295,12 +298,11 @@ def train_dqn(config: Config, seed=1, memoria=False, rounds=ROUNDS,
 # ---------------------------------------------------------------- evaluación
 def evaluate_dqn(config, ap_net, am_net, starts, memoria=False,
                  monster="aprendido", princess="aprendida", monster_speed=1.0):
-    """Evaluación voraz CRN + cobertura del monstruo.
-
-    monster: "aprendido" o "sweep" (serpiente + persecución si la ve,
-    con monster_speed movimientos por turno: 1, 1.5 o 2).
-    princess: "aprendida" o "aleatoria".
-    """
+    """Greedy evaluation on common starts, with monster coverage metrics.
+    
+    Args: config, both agents, start positions, monster-memory flag, policy
+    names ('sweep' snake sweep that chases when it sees her), monster speed.
+    Returns: dict with capture %, waiting %, mean length, and coverage."""
     rng = np.random.default_rng(EVAL_SEED + 1)
     env = GridEnv(config, np.random.default_rng(0))
     path = _snake_path(config.n)
@@ -309,6 +311,9 @@ def evaluate_dqn(config, ap_net, am_net, starts, memoria=False,
     next_start = 0
 
     def assign(idx):
+        """Assign the next common start positions to the given game slots.
+        
+        Args: indices of finished games to refill."""
         nonlocal next_start
         for i in idx:
             if next_start >= len(starts):
@@ -416,6 +421,11 @@ def evaluate_dqn(config, ap_net, am_net, starts, memoria=False,
 
 def simular_dqn(ap_net, am_net, p0, m0, memoria=True, turnos=60,
                 eps=0.0, rng_seed=0):
+    """Simulate one DQN game from fixed starts.
+    
+    Args: both agents, princess/monster start cells, memory flag, turns,
+    epsilon, RNG seed.
+    Returns: (princess trajectory, monster trajectory, capture turn or None)."""
     cfg = Config()
     env = GridEnv(cfg, np.random.default_rng(0))
     env.p[:] = p0
@@ -447,6 +457,9 @@ def simular_dqn(ap_net, am_net, p0, m0, memoria=True, turnos=60,
 
 
 def _espera_partida(tray_p):
+    """Waiting share of a trajectory, as a rounded percentage.
+    
+    Args: princess trajectory. Returns: percent of turns spent staying put."""
     pasos = len(tray_p) - 1
     if pasos <= 0:
         return 0.0
@@ -455,13 +468,10 @@ def _espera_partida(tray_p):
 
 
 def render_before_after(filas, turnos=60):
-    """Antes/después DQN: filas = [(seed, tray_antes, tray_despues, ev)].
-
-    tray_* = (tray_p, tray_m, captura_en). Panel izquierdo: redes recién
-    inicializadas jugando con epsilon=0.9 (casi al azar, como al inicio
-    del entrenamiento). Derecho: las mismas redes ya entrenadas, voraces.
-    Misma semilla y mismas posiciones iniciales, sincronizados por turno.
-    """
+    """Render the before/after DQN video (untrained vs trained networks).
+    
+    Args: rows of (seed, before trajectory, after trajectory, eval dict)
+    and turn count. Writes videos/before-after-dqn.gif/.mp4."""
     import os
 
     import matplotlib
@@ -517,6 +527,7 @@ def render_before_after(filas, turnos=60):
     fig.tight_layout(rect=[0.01, 0.035, 0.99, 0.96])
 
     def frame(t):
+        """Draw one animation frame. Args: turn index. Returns: empty artist list."""
         turno_txt.set_text(f"turno {t} de {turnos}   ·   princesa con "
                            f"corona   ·   monstruo DQN with memory   ·   "
                            f"rombo = lo que ella ve")
@@ -552,6 +563,7 @@ def render_before_after(filas, turnos=60):
 
 # ---------------------------------------------------------------------- main
 def main():
+    """CLI entry point: train seeds, evaluate, save results and optional videos."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=10)
     ap.add_argument("--condiciones", default="without_memory,with_memory")

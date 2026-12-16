@@ -1,8 +1,7 @@
-"""Figura seaborn: DQN con visión local radio 2 vs ceguera total, por semilla.
+"""Seaborn figure: local-vision DQN (radius 2) vs total blindness, per seed.
 
-Lee results-dqn.json (without memory, radio 2) y results-blind.json
-(ceguera total). Salida: figures/blind-comparison.png (1200 px).
-"""
+Reads results-dqn.json and results-blind.json.
+Writes figures/blind-comparison.png."""
 
 import json
 
@@ -20,12 +19,17 @@ plt.rcParams.update({"axes.titlesize": 15, "axes.labelsize": 12,
 
 
 def _filas(nombre, resumen_dict):
+    """Flatten per-seed results into plotting rows.
+    
+    Args: condition label and summary dict with a 'seeds' list.
+    Returns: list of dicts with condition, capture %, and waiting %."""
     return [{"condición": nombre, "captura_%": f["captura_%"],
              "espera_%": f["espera_%"]}
             for f in resumen_dict["seeds"]]
 
 
 def main():
+    """Load both result files and save the blind-comparison figure."""
     with open("results-dqn.json") as f:
         dqn = json.load(f)
     with open("results-blind.json") as f:

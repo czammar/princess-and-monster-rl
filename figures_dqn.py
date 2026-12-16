@@ -1,10 +1,8 @@
-"""Figuras DQN del post, con seaborn, desde results-dqn.json y TensorBoard.
+"""DQN figures for the post, with seaborn, from results and TensorBoard.
 
-- figures/dqn-loss-reward.png   loss Huber, average reward y evaluación
-                                (semilla 1 with memory, desde runs/)
-- figures/dqn-comparison.png   captura y espera por semilla: tabla vs DQN,
-                                without memory y with memory (mediana + puntos)
-"""
+Writes figures/dqn-loss-reward.png (Huber loss, average reward, periodic
+evaluation) and figures/dqn-comparison.png (capture/waiting per seed,
+table vs DQN, with and without monster memory)."""
 
 import json
 import os
@@ -23,6 +21,9 @@ plt.rcParams.update({"axes.titlesize": 15, "axes.labelsize": 12,
 
 
 def figura_loss_reward_dqn(run_dir="runs/dqn-with-memory-seed1"):
+    """Plot loss, average reward, and periodic evaluation from TensorBoard logs.
+    
+    Args: run directory. Writes figures/dqn-loss-reward.png."""
     paneles = [
         ("Loss Huber (DQN)", [("loss/princesa", "princesa", AZUL),
                               ("loss/monstruo", "monstruo", ROJO)], True),
@@ -58,12 +59,19 @@ def figura_loss_reward_dqn(run_dir="runs/dqn-with-memory-seed1"):
 
 
 def _filas(nombre, resumen_dict):
+    """Flatten per-seed results into plotting rows.
+    
+    Args: condition label and summary dict with a 'seeds' list.
+    Returns: list of dicts with condition, capture %, and waiting %."""
     return [{"condición": nombre, "captura_%": f["captura_%"],
              "espera_%": f["espera_%"]}
             for f in resumen_dict["seeds"]]
 
 
 def figura_comparacion(dqn):
+    """Plot capture and waiting per seed: table vs DQN, with/without memory.
+    
+    Args: parsed results-dqn.json dict. Writes figures/dqn-comparison.png."""
     filas = []
     with open("results-stabilized.json") as f:
         est = json.load(f)
@@ -104,6 +112,7 @@ def figura_comparacion(dqn):
 
 
 def main():
+    """Load DQN results and save the DQN figures."""
     with open("results-dqn.json") as f:
         dqn = json.load(f)
     if os.path.isdir("runs/dqn-with-memory-seed1"):

@@ -1,15 +1,8 @@
-"""Agentes tabulares: Q-learning en self-play y evaluación.
+"""Tabular agents: independent Q-learning in self-play and greedy evaluation.
 
-Ambos agentes aprenden con Q-learning tabular independiente, jugando el uno
-contra el otro (self-play): la princesa mueve primero en cada turno y el
-monstruo responde (con uno o más movimientos según su velocidad).
-
-Nota de implementación: las actualizaciones Q del lote se promedian por par
-(estado, acción) único con ``np.unique``. La forma ingenua ``Q[s, a] += ...``
-con índices repetidos en el lote descarta en silencio todas las
-actualizaciones menos la última, y ``np.add.at`` con el paso completo por
-duplicado diverge.
-"""
+The princess moves first each turn and the monster responds. Batch Q
+updates are averaged per unique (state, action) pair so repeated indices
+do not silently drop updates."""
 
 import numpy as np
 
@@ -20,8 +13,10 @@ GAMMA = 0.99
 
 
 def _apply_update(Q, s, a, target, active):
-    """Q[s,a] += ALPHA * (target - Q[s,a]), promediando duplicados del lote.
-    Devuelve (suma de errores TD al cuadrado, conteo) para el registro."""
+    """Apply Q[s,a] += ALPHA * (target - Q[s,a]) for active rows, averaging duplicates.
+    
+    Args: Q table, state/action arrays, targets, and active mask.
+    Returns: (sum of squared TD errors, count) for logging."""
     if not active.any():
         return 0.0, 0
     s, a, target = s[active], a[active], target[active]
@@ -38,6 +33,10 @@ def _apply_update(Q, s, a, target, active):
 
 
 def _choose(Q, s, mask, eps, rng):
+    """Pick epsilon-greedy actions for the batch.
+    
+    Args: Q table, states, valid-action mask, epsilon, and RNG.
+    Returns: action index per parallel game."""
     q = np.where(mask, Q[s], -1e9)
     greedy = q.argmax(1)
     random_scores = np.where(mask, rng.random((B, NA)), -1e9)
@@ -46,6 +45,10 @@ def _choose(Q, s, mask, eps, rng):
 
 
 def _bootstrap(Q, pend, s_next, mask_next, active):
+    """Bootstrap the pending transition from the next state's best Q value.
+    
+    Args: Q table, pending transition dict or None, next states/mask, active mask.
+    Returns: (TD squared-error sum, count) from the update."""
     if pend is None:
         return 0.0, 0
     q_next = np.where(mask_next, Q[s_next], -1e9).max(1)
@@ -55,6 +58,10 @@ def _bootstrap(Q, pend, s_next, mask_next, active):
 
 
 def _finish(Q, pend, total_reward, active):
+    """Close the pending transition with a terminal total reward.
+    
+    Args: Q table, pending transition dict or None, terminal reward, active mask.
+    Returns: (TD squared-error sum, count) from the update."""
     if pend is None:
         return 0.0, 0
     return _apply_update(Q, pend["s"], pend["a"],
@@ -64,7 +71,10 @@ def _finish(Q, pend, total_reward, active):
 
 def train_q(config: Config, seed=1, total_steps=600_000, eval_every=None,
             registro=None, log_every=10_000):
-    """Entrena princesa y monstruo(s) en self-play. Devuelve (Qp, Qm, historia)."""
+    """Train princess and monster(s) by tabular self-play.
+    
+    Args: config, seed, total environment steps, optional eval/logging hooks.
+    Returns: (princess Q table, monster Q table, evaluation history)."""
     rng = np.random.default_rng(seed)
     env = GridEnv(config, rng)
     Qp = np.zeros((env.states_p, NA))
@@ -78,6 +88,9 @@ def train_q(config: Config, seed=1, total_steps=600_000, eval_every=None,
     ret_p, ret_m = np.zeros(B), np.zeros(B)
 
     def _td(agente, resultado):
+        """Forward a TD-error summary to the TensorBoard logger, if present.
+        
+        Args: agent name and (squared-error sum, count) tuple or None."""
         if registro is not None and resultado is not None:
             registro.td(agente, *resultado)
 
@@ -181,6 +194,9 @@ def train_q(config: Config, seed=1, total_steps=600_000, eval_every=None,
 
 
 def _snake_path(n):
+    """Build the boustrophedon sweep path over an n x n grid.
+    
+    Args: grid size n. Returns: array of (row, col) cells in sweep order."""
     path = []
     for r in range(n):
         cols = range(n) if r % 2 == 0 else range(n - 1, -1, -1)
@@ -190,10 +206,12 @@ def _snake_path(n):
 
 def evaluate(config: Config, Qp, Qm, n=1000, monster="aprendido",
              princess="aprendida", seed=999):
-    """Evaluación voraz (sin exploración). monster='sweep' usa el barrido
-    sistemático tipo Gal: recorrer la cuadrícula en serpiente, celda a celda,
-    y perseguir si la princesa entra en su radio de visión.
-    princess='aleatoria' es el control al azar."""
+    """Greedy evaluation without exploration.
+    
+    Args: config, both Q tables, episode count, monster/princess policy names
+    ('sweep' = Gal-style snake sweep that chases when it sees her;
+    'aleatoria' = random princess control), and seed.
+    Returns: dict with capture %, waiting %, and mean episode length."""
     rng = np.random.default_rng(seed)
     env = GridEnv(config, rng)
     path = _snake_path(config.n)
@@ -282,11 +300,10 @@ def evaluate(config: Config, Qp, Qm, n=1000, monster="aprendido",
 
 # ------------------------------------------------- versión escalar (fiel)
 def train_q_scalar(config: Config, seed=7, episodes=80_000):
-    """Q-learning escalar episodio a episodio, como en los experimentos
-    originales: actualizaciones inmediatas tras cada decisión, epsilon que
-    baja por episodio. Es más lento que el vectorizado, pero el monstruo
-    aprende mejor a cazar (las trayectorias coherentes importan para
-    descubrir patrones de búsqueda). Devuelve (Qp, Qm) como arreglos."""
+    """Scalar episode-by-episode Q-learning, as in the original experiments.
+    
+    Args: config, seed, and episode count.
+    Returns: (princess Q table, monster Q table) as arrays."""
     import random
     rng = random.Random(seed)
     n = config.n
@@ -304,6 +321,10 @@ def train_q_scalar(config: Config, seed=7, episodes=80_000):
             valid[r * n + c] = va
 
     def obs_table(radius):
+        """Map relative offsets within radius to observation indices.
+        
+        Args: vision radius. Returns: (offset-to-index dict, observation count
+        including UNKNOWN)."""
         offs = {}
         k = 0
         for dr in range(-radius, radius + 1):
@@ -323,26 +344,42 @@ def train_q_scalar(config: Config, seed=7, episodes=80_000):
     min_d = max(4, n - 2)
 
     def observe(me, other, offs, nobs):
+        """Observation index of the other agent, or UNKNOWN if out of radius.
+        
+        Args: own cell, other cell, offset dict, observation count.
+        Returns: observation index."""
         dr, dc = divmod(other, n)[0] - divmod(me, n)[0], other % n - me % n
         return offs.get((dr, dc), nobs - 1)
 
     def state_p(p, monsters):
+        """Encode the princess state from her cell and monster observations.
+        
+        Args: princess cell and monster cells. Returns: state index."""
         s = p
         for m in monsters:
             s = s * nobs_p + observe(p, m, off_p, nobs_p)
         return s
 
     def state_m(m, p):
+        """Encode the monster state from its cell and princess observation.
+        
+        Args: monster cell and princess cell. Returns: state index."""
         s = m * nobs_m + observe(m, p, off_m, nobs_m)
         if config.monster_knows_distance:
             s = s * (max_dist + 1) + abs(p // n - m // n) + abs(p % n - m % n)
         return s
 
     def captured(p, monsters):
+        """Check whether any monster is within capture radius of the princess.
+        
+        Args: princess cell and monster cells. Returns: True if captured."""
         return any(abs(p // n - m // n) + abs(p % n - m % n)
                    <= config.capture_radius for m in monsters)
 
     def choose(Q, s, pos, eps):
+        """Pick an epsilon-greedy valid action in the scalar trainer.
+        
+        Args: Q table (lists), state, own cell, epsilon. Returns: action index."""
         va = valid[pos]
         if rng.random() < eps:
             return va[rng.randrange(len(va))]
