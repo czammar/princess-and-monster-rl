@@ -56,13 +56,15 @@ La tercera es la exploración epsilon-greedy. Si el agente siempre hace lo que c
 
 Todo en Python, con el entorno vectorizado para jugar 256 partidas en paralelo.
 
-- **Agentes:** una red chica por agente, dos capas de 128 neuronas. Recibe dónde está y su reloj interno; devuelve qué tan buena le parece cada jugada.
-- **Memoria de partidas:** guardamos las últimas 120,000 jugadas y repasamos lotes al azar. Entrenar solo con la partida en curso es estudiar solo el último examen; una captura rara no debe olvidarse al terminar la partida.
-- **Red objetivo:** una copia congelada de la red que se actualiza cada 500 pasos. Sin ella la clave de respuestas cambia a cada paso; con ella se queda fija por ratos.
-- **Dos agentes, no uno:** cada quien tiene su propia red y aprende su propia estrategia. La princesa no sabe que debe esperar y el monstruo no sabe que debe barrer; si eso aparece, apareció jugando.
-- **Protocolo:** si ambos aprenden a la vez, cada uno persigue un oponente que cambia. Alternamos rondas en las que uno aprende contra el otro congelado, como entrenar contra una foto del rival. En total son 1,200,000 pasos por semilla, diez semillas por condición. Con una sola corrida, cualquier conclusión sería anécdota.
-- **Evaluación:** 1,000 partidas sin explorar, eligiendo siempre lo que cree mejor, mismas posiciones iniciales para todas las semillas.
-- **Controles:** una princesa aleatoria y un monstruo de barrido que recorre la cuadrícula en serpiente con ruta fija. A ciegas no persigue, también es ciego y solo sigue su ruta. Lo probamos además a 1.5 y 2 veces la velocidad de la princesa.
+Hay dos agentes y cada uno representa a un personaje. Un agente hace de princesa y el otro hace de monstruo. No comparten red ni información. Cada uno aprende su propia estrategia jugando contra el otro.
+
+- **La red de cada agente** es chica, de dos capas de 128 neuronas. Recibe dónde está el personaje y su reloj interno, y devuelve qué tan buena le parece cada jugada.
+- **La memoria de partidas** guarda las últimas 120,000 jugadas de cada agente. Al aprender, la red repasa lotes tomados al azar de esa memoria. Entrenar solo con la partida en curso sería estudiar solo el último examen, y una captura rara se olvidaría al terminar la partida.
+- **La red objetivo** es una copia congelada de la red de cada agente, y se actualiza cada 500 pasos. Sin ella la clave de respuestas cambiaría a cada paso. Con ella se queda fija por ratos.
+- **Nadie trae la estrategia puesta.** La agente princesa no sabe que debe esperar y el agente monstruo no sabe que debe barrer el cuarto. Si esos comportamientos aparecen, aparecieron jugando.
+- **El protocolo de entrenamiento** alterna rondas porque, si los dos agentes aprenden al mismo tiempo, cada uno persigue a un rival que cambia a cada rato. En una ronda aprende la princesa mientras el monstruo se queda congelado, es decir, juega con lo que ya aprendió pero no aprende nada nuevo. En la siguiente ronda se invierten los papeles y aprende el monstruo contra la princesa congelada. En total son 1,200,000 pasos por semilla y diez semillas por condición. Con una sola corrida, cualquier conclusión sería anécdota.
+- **La evaluación** son 1,000 partidas sin explorar. Cada agente elige siempre lo que cree mejor y todos parten de las mismas posiciones iniciales en todas las semillas.
+- **Los controles** son una princesa que se mueve al azar y un monstruo de barrido que recorre la cuadrícula en serpiente con una ruta fija. A ciegas ese monstruo no persigue a nadie porque también es ciego y solo sigue su ruta. Lo probamos además a 1.5 y 2 veces la velocidad de la princesa.
 
 Todo quedó registrado en TensorBoard (loss, average reward, captura y espera en evaluación periódica); los logs están en el repo, `make tensorboard`.
 
