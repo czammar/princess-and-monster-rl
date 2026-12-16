@@ -46,7 +46,9 @@ Tres piezas hacen que entrene sin desarmarse.
 
 La primera es el replay buffer: una memoria donde se guardan las jugadas pasadas. En vez de aprender solo de la partida que se está jugando, la red repasa jugadas viejas tomadas al azar, como estudiar con exámenes anteriores y no solo con el último.
 
-La segunda es la red objetivo. La red aprende comparando lo que predijo contra lo que debería haber predicho. El problema: ese «debería» lo calcula ella misma, así que si se compara contra su versión de hace un segundo, persigue su propia sombra y nunca se estabiliza. La solución es tener una segunda red, copia de la primera, que se queda congelada por ratos y sirve de referencia fija. Cada cierto número de pasos se actualiza con la versión nueva. El blanco se mueve, pero despacio.
+La segunda es la red objetivo. Para aprender, la red necesita saber si su calificación de una acción estuvo bien o mal. Esa respuesta la calcula comparando con lo que ella misma cree que vale la siguiente situación. El problema es que la red cambia en cada paso de aprendizaje, así que la respuesta correcta también cambia a cada rato. Es como estudiar con una clave de respuestas que se reescribe mientras contestas: nunca sabes si vas bien.
+
+La solución es tener dos redes. Una es la que aprende y cambia todo el tiempo. La otra, la red objetivo, es una copia que se queda quieta y solo se actualiza de vez en cuando. La clave de respuestas se queda fija por ratos, la red puede aprender contra algo estable, y cuando ya avanzó, la copia se pone al día.
 
 La tercera es la exploración epsilon-greedy. Si el agente siempre hace lo que cree mejor, nunca descubre que otra acción era todavía mejor. Entonces, de vez en cuando, actúa al azar a propósito. Al principio lo hace casi siempre, porque no sabe nada; conforme aprende, el azar baja y cada vez juega más en serio. A esa probabilidad de actuar al azar se le llama epsilon.
 
