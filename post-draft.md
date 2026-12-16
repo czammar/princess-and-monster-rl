@@ -4,7 +4,7 @@
 
 Un monstruo, una princesa, un cuarto oscuro. Y un problema que tardó 14 años en resolverse.
 
-La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos.
+La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Y ojo con esto: aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro.
 
 ¿Qué pasa si nadie le cuenta la teoría a nadie? ¿Dos agentes de Deep Q Learning llegan solos a la misma conclusión?
 
@@ -59,6 +59,7 @@ Todo en Python, con el entorno vectorizado para jugar 256 partidas en paralelo:
 - **Agentes:** una red chica por agente, dos capas de 128 neuronas. Recibe dónde está y su reloj interno; devuelve qué tan buena le parece cada jugada.
 - **Memoria de partidas:** guardamos las últimas 120,000 jugadas y repasamos lotes al azar. Entrenar solo con la partida en curso es estudiar solo el último examen; una captura rara no debe olvidarse al terminar la partida.
 - **Red objetivo:** una copia congelada de la red que se actualiza cada 500 pasos. Sin ella la red persigue su propia sombra. Con ella el blanco se mueve, pero despacio.
+- **Dos agentes, no uno:** cada quien tiene su propia red y aprende su propia estrategia. La princesa no sabe que debe esperar y el monstruo no sabe que debe barrer; si eso aparece, apareció jugando.
 - **Protocolo:** si ambos aprenden a la vez, cada uno persigue un oponente que cambia. Alternamos rondas: uno aprende contra el otro congelado, como entrenar contra una foto del rival. Total: 1,200,000 pasos por semilla, diez semillas por condición. Con una sola corrida, cualquier conclusión sería anécdota.
 - **Evaluación:** 1,000 partidas sin explorar, eligiendo siempre lo que cree mejor, mismas posiciones iniciales para todas las semillas.
 - **Controles:** una princesa aleatoria y un monstruo de barrido que recorre la cuadrícula en serpiente con ruta fija. A ciegas no persigue, también es ciego: solo sigue su ruta. Lo probamos además a 1.5 y 2 veces la velocidad de la princesa.
