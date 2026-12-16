@@ -4,7 +4,7 @@
 
 Un monstruo, una princesa, un cuarto oscuro. Y un problema que tardó 14 años en resolverse.
 
-La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Y ojo con esto: aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro.
+La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Y ojo con esto: aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro. Por eso, conforme entrenan, se ven los comportamientos mejorar: ella se esconde mejor, él caza mejor, y cada uno obliga al otro a afinar lo suyo.
 
 ¿Qué pasa si nadie le cuenta la teoría a nadie? ¿Dos agentes de Deep Q Learning llegan solos a la misma conclusión?
 
