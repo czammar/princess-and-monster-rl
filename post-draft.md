@@ -4,7 +4,7 @@
 
 Un monstruo, una princesa, un cuarto oscuro. Y un problema que tardó 14 años en resolverse.
 
-La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Y ojo con esto: aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro. Por eso, conforme entrenan, se ven los comportamientos mejorar: ella se esconde mejor, él caza mejor, y cada uno obliga al otro a afinar lo suyo.
+La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro. Conforme entrenan se nota: ella se esconde mejor, él caza mejor. Cada uno obliga al otro a afinar lo suyo.
 
 ¿Qué pasa si nadie le cuenta la teoría a nadie? ¿Dos agentes de Deep Q Learning llegan solos a la misma conclusión?
 
@@ -20,9 +20,9 @@ Para entrenar agentes lo discretizamos. Cada regla que cambiamos es decisión nu
 - Sin metas ni tesoros. Solo importa cuánto tarda el monstruo en atraparla, como en el problema clásico.
 - Recompensas: la princesa recibe +1 por turno viva, -10 si la capturan y +10 si sobrevive los 60 turnos. El monstruo, el espejo.
 
-Alcance, para no vender humo: no es el original, es una cuadrícula 10x10 con horizonte de 60 turnos. Lo esencial se conserva: los dos ciegos. Dos capas, sin confundirlas: primero la fiel, ceguera total; después una extensión nuestra, visión local a distancia 2 o menos, que no está en Isaacs ni en Gal y cambia el resultado más de lo esperado.
+Ojo, no es el original: es una cuadrícula 10x10 con horizonte de 60 turnos. Lo que se conserva es que los dos son ciegos. Y hay dos capas. Primero la fiel, ceguera total. Después una extensión nuestra, visión local a distancia 2 o menos. Esa no está en Isaacs ni en Gal, y cambia el resultado más de lo que esperábamos.
 
-Gal: lugar al azar, quedarse quieta un tiempo ni muy corto ni muy largo, repetir. El monstruo: partir el cuarto en rectángulos angostos y barrerlos. Guarden eso: es lo que veremos aparecer. O no.
+Gal: lugar al azar, quedarse quieta un tiempo ni muy corto ni muy largo, repetir. El monstruo: partir el cuarto en rectángulos angostos y barrerlos. Guarden eso.
 
 ## Deep Q Learning en vez de tabla
 
@@ -30,19 +30,19 @@ Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el p
 
 Vamos por partes. En cada turno, cada agente está en una situación: dónde está parado y qué sabe en ese momento. Y tiene cinco acciones posibles: quedarse quieto, arriba, abajo, izquierda o derecha.
 
-La pregunta que el agente se hace en cada turno es simple: de estas cinco acciones, ¿cuál me conviene más? Para responderla necesita un número por acción, una calificación de qué tan buena es. A esa calificación se le llama valor Q. Si quedarse quieto tiene Q alto y moverse a la izquierda tiene Q bajo, se queda quieto.
+En cada turno el agente se pregunta cuál de las cinco acciones le conviene más. Para responderla necesita un número por acción, una calificación de qué tan buena es. A esa calificación se le llama valor Q. Si quedarse quieto tiene Q alto y moverse a la izquierda tiene Q bajo, se queda quieto.
 
 ¿De dónde sale ese número? De la experiencia. Cada vez que el agente actúa, el juego le responde: sobrevivió un turno más, o lo atraparon, o atrapó. Con eso corrige su calificación: si la acción salió mejor de lo que esperaba, sube su Q; si salió peor, lo baja. Después de miles de partidas, las calificaciones se acomodan y el agente empieza a elegir bien casi siempre. Eso es Q Learning.
 
 La forma clásica de guardar esos números es una tabla: una fila por situación, una columna por acción, y en cada celda su valor Q. Funciona mientras las situaciones quepan en una tabla.
 
-DQN cambia solo el mueble donde se guardan los números. En vez de tabla, una red neuronal: recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación: aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre: Deep Q Learning, Q Learning con una red profunda.
+DQN guarda esos números en otro mueble: una red neuronal. recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación: aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre: Deep Q Learning, Q Learning con una red profunda.
 
 ¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
 
-DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos: posición, reloj interno, acción anterior. Nada del otro. La estrategia expresable es una distribución sobre dónde estar y cuánto esperar: el juego de Gal. Y generaliza entre posiciones parecidas. ¿Ayuda, estorba, o cambia la familia que aparece?
+DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos: posición, reloj interno, acción anterior. Nada del otro. Lo que la red puede expresar es una distribución sobre dónde estar y cuánto esperar. El juego de Gal, pues. Además generaliza entre posiciones parecidas. La duda es si eso ayuda o estorba.
 
-Tres piezas hacen que entrene sin desarmarse.
+Para que eso entrene sin desarmarse hacen falta tres piezas.
 
 La primera es el replay buffer: una memoria donde se guardan las jugadas pasadas. En vez de aprender solo de la partida que se está jugando, la red repasa jugadas viejas tomadas al azar, como estudiar con exámenes anteriores y no solo con el último.
 
@@ -77,9 +77,9 @@ Los números van en una tabla, porque en prosa se pierde uno. Diez semillas por 
 | DQN, visión local + memoria del monstruo | 0.0% en las 10 semillas | 34.1% | — |
 | Tabla, visión local (línea base) | 0.1% | 33.9% a 74.6% | — |
 
-La familia sigue ahí: princesas que casi no esperan, otras que esperan casi siempre, y todo lo de en medio. La espera es la firma de cada estrategia, no una constante universal. Ni los extremos se salvan a ciegas: la que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
+La familia sigue ahí: princesas que casi no esperan, otras que esperan casi siempre, y todo lo de en medio. Cada estrategia tiene su espera; no hay un número universal. Ni los extremos se salvan a ciegas: la que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
 
-Los controles dicen dos cosas. La princesa aprendida juega mejor que el azar, pero no por tanto como quisiéramos. Y contra el barrido no hay huida posible a ciegas: la única defensa es que tu patrón y su ruta no se crucen, y eso es suerte de la semilla. La velocidad es la palanca que mata, en ambas capas.
+La princesa aprendida juega mejor que el azar, aunque no por tanto como quisiéramos. Contra el barrido, a ciegas, no hay huida: o tu patrón no se cruza con su ruta, o caes. Eso ya es suerte de la semilla. Y la velocidad mata en las dos capas.
 
 Así se ven las diez princesas ciegas, misma partida, distinta semilla:
 
@@ -95,13 +95,13 @@ Y el antes y después de entrenar, tres semillas, misma partida:
 
 ## La extensión: ¿y si ven de cerca?
 
-Aquí la historia se corrige: con visión local la captura desaparece en todas las semillas, con o sin memoria del monstruo, y la familia de esperas se ensancha respecto a la tabla de línea base (tabla de arriba).
+Con visión local la captura desaparece en todas las semillas, con o sin memoria del monstruo. La familia de esperas, además, se ensancha respecto a la tabla de línea base.
 
 ![Visión local contra ceguera total](figures/blind-comparison.png)
 
 *Figura. Captura y espera por semilla: visión local radio 2 contra ceguera total. La espera es una nube en ambos casos; la captura solo vive pegada a cero cuando la princesa ve venir al monstruo.*
 
-El cero era, en buena parte, un regalo de la extensión: ver al monstruo a distancia 2 alcanza para no dejarse atrapar a igual velocidad. Sin esa vista, la misma familia paga captura, y contra el barrido la diferencia es brutal. Lo que se sostiene en ambas capas es la velocidad.
+Ese cero era en buena parte un regalo de la extensión. Ver al monstruo a distancia 2 alcanza para no dejarse atrapar a igual velocidad. Sin esa vista la misma familia paga captura. Lo que no cambia entre capas es la velocidad.
 
 Antes y después en la extensión, con memoria:
 
@@ -115,13 +115,13 @@ Y el entrenamiento de la extensión, semilla 1 con memoria:
 
 *Figura. Loss Huber, average reward y evaluación voraz, desde TensorBoard. El reward de la princesa sube de unos 14 a 69 por episodio, el máximo posible; el del monstruo cae en espejo, suma cero. Los dientes de sierra son las rondas alternadas. La captura en evaluación se queda en cero: justo lo que la ceguera total ya no permite.*
 
-¿Y la varianza? Intentamos apretarla de varias maneras y ninguna funcionó. Con DQN a ciegas la dispersión es mayor todavía. No parece ruido pulible: hay muchos equilibrios con esperas muy distintas, y a ciegas también con capturas muy distintas.
+La varianza intentamos apretarla de varias maneras. Ninguna funcionó, y a ciegas la dispersión es mayor todavía. No creo que sea ruido que se pueda pulir: hay muchos equilibrios, con esperas muy distintas y, a ciegas, capturas también muy distintas.
 
-Dos honestidades. La captura a ciegas no significa que Gal esté mal: es este monstruo, en cuadrícula 10x10 y horizonte de 60 turnos, encontrando a esta princesa con esa frecuencia; el continuo de Isaacs no tiene celdas ni horizonte. Y nuestras princesas no eligen lugar al azar como manda Gal: juegan una política determinista, en principio predecible. Que aun así la captura sea baja dice algo del juego, pero no es la estrategia clásica tal cual.
+Dos cosas, para ser honestos. Que a ciegas haya captura no significa que Gal esté mal: es este monstruo, en cuadrícula 10x10 y horizonte de 60 turnos, encontrando a esta princesa con esa frecuencia; el continuo de Isaacs no tiene celdas ni horizonte. Y nuestras princesas no eligen lugar al azar como manda Gal: juegan una política determinista, en principio predecible. Que aun así la captura sea baja dice algo del juego, pero no es la estrategia clásica tal cual.
 
 ## Conclusión
 
-Lleva 60 años en los libros y todavía se deja jugar. Dos agentes sin teoría de juegos, solo recompensas y castigos, redescubren que la princesa debe esperar, y también el límite: a ciegas, como manda el original, esperar no basta para ser inatrapable. La visión local era la que sostenía el cero. Y en ambas capas, la velocidad decide. Gal encontró una princesa; el aprendizaje muestra que hay muchas, y que el azar de los primeros encuentros decide cuál aparece.
+El problema lleva 60 años en los libros y todavía se deja jugar. Dos agentes que no saben teoría de juegos, solo recompensas y castigos, llegan a que la princesa debe esperar. También llegan al límite: a ciegas esperar no basta para ser inatrapable. El cero lo sostenía la visión local. Gal encontró una princesa. Aquí aparecen muchas, y cuál aparece depende del azar de los primeros encuentros.
 
 El código completo —entorno, DQN a ciegas y con visión local, tabla de línea base, controles, videos y figuras— está en el repo del proyecto. Todo se corre con `make`.
 
