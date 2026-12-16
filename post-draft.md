@@ -10,12 +10,12 @@ La primera vez que vi este problema fue en una presentación de un estudiante, e
 
 ## El juego
 
-El problema clásico es continuo: princesa y monstruo en un cuarto oscuro, ambos conocen su forma, ninguno ve al otro, y el pago es el tiempo de captura. Lo discretizamos para entrenar agentes, y conviene decir cómo: cada regla que cambiamos es decisión nuestra, no de Isaacs:
+El problema clásico es continuo: una princesa y un monstruo están en un cuarto totalmente oscuro. Los dos conocen la forma del cuarto, pero ninguno puede ver al otro. El monstruo gana si la atrapa; la princesa, si tarda lo más posible en ser atrapada. Lo discretizamos para entrenar agentes, y conviene decir cómo: cada regla que cambiamos es decisión nuestra, no de Isaacs:
 
 - Cuadrícula de 10x10. Cada turno la princesa mueve primero y el monstruo responde: celda vecina o quedarse quieto.
 - Cuarto oscuro, en serio: **ninguno observa al otro en ningún momento**. Cada quien sabe dónde está él y conoce la forma del cuarto, y nada más.
 - Captura si comparten celda tras un movimiento. Si la princesa sobrevive 60 turnos, gana.
-- Sin metas ni tesoros: el pago es el tiempo de captura, como en el clásico.
+- Sin metas ni tesoros: solo importa cuánto tarda el monstruo en atraparla, como en el clásico.
 - Recompensas: princesa +1 por turno viva, -10 si la capturan, +10 si sobrevive los 60 turnos. El monstruo, el espejo.
 
 Alcance honesto: no es el original, es una cuadrícula 10x10 con horizonte de 60 turnos. Se conserva lo esencial: los dos ciegos. Dos capas, sin confundirlas: primero la fiel, ceguera total; después una extensión nuestra, visión local a distancia 2 o menos, que no está en Isaacs ni en Gal y cambia el resultado más de lo esperado.
