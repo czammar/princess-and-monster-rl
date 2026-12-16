@@ -94,28 +94,9 @@ El entrenamiento de la extensión, semilla 1 con memoria:
 
 *Figura. Loss Huber, average reward y evaluación voraz, desde TensorBoard. El reward de la princesa sube de unos 14 a 69 por episodio, el máximo posible; el del monstruo cae en espejo, suma cero. Los dientes de sierra son las rondas alternadas. La captura en evaluación se queda en cero: justo lo que la ceguera total ya no permite.*
 
-¿Y la varianza? Intentamos apretarla en la versión tabular con visión local: best-response alternado, fictitious play, selección por controles fijos y ventaja de PPO normalizada por grupo, estilo GRPO. Ninguna la apretó. Con DQN a ciegas la dispersión es mayor todavía. No parece ruido pulible: hay muchos equilibrios con esperas muy distintas, y a ciegas también con capturas muy distintas.
+¿Y la varianza? Intentamos apretarla de varias maneras y ninguna funcionó. Con DQN a ciegas la dispersión es mayor todavía. No parece ruido pulible: hay muchos equilibrios con esperas muy distintas, y a ciegas también con capturas muy distintas.
 
 Dos honestidades. La captura a ciegas no significa que Gal esté mal: es este monstruo, en cuadrícula 10x10 y horizonte de 60 turnos, encontrando a esta princesa con esa frecuencia; el continuo de Isaacs no tiene celdas ni horizonte. Y nuestras princesas no eligen lugar al azar como manda Gal: juegan una política determinista, en principio predecible. Que aun así la captura sea baja dice algo del juego, pero no es la estrategia clásica tal cual.
-
-## ¿Y los demás algoritmos?
-
-En la extensión con visión local:
-
-| Algoritmo | Captura | Espera | Semillas |
-|---|---|---|---|
-| Tabla | 0.1% | 43.2% | 3 (comparación original) |
-| PPO | 9.6% | 35.8% | — |
-| SAC discreto | 8.2% | 26.4% | — |
-| DQN con memoria | 0.0% | 34.1% (mediana) | 10 |
-
-Ojo: PPO y SAC entrenaron en simultáneo y evalúan muestreando la política; DQN y la tabla usaron best-response alternado y evaluación voraz. No es una carrera pareja, es el mapa de lo que cada método encontró.
-
-![Tabla, DQN, PPO y SAC](figures/dqn-algorithms.png)
-
-*Figura. Captura y espera por algoritmo, visión local. DQN se pega a la tabla en captura, queda entre PPO y SAC en espera, y su dispersión entre semillas es la más ancha.*
-
-SAC premia la entropía: le paga al agente por no volverse predecible. ¿No es eso lo de Gal? No: su princesa es la que menos espera de la tabla. La entropía se expresa moviéndose al azar, no quedándose quieta. Impredecible y paciente son cosas distintas; el bono compra la primera, no la segunda.
 
 ## Conclusión
 
