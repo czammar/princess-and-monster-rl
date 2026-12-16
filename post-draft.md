@@ -2,52 +2,54 @@
 
 **TL;DR:** Con Deep Q Learning y ceguera total, la princesa aprendió a esperar como manda Shmuel Gal, pero no apareció una sola: apareció una familia entera, y no todas sobreviven.
 
-Un monstruo, una princesa, un cuarto oscuro, y un problema que tardó 14 años en resolverse.
+Un monstruo, una princesa, un cuarto oscuro. Y un problema que tardó 14 años en resolverse.
 
-La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso durante mi licenciatura. Nunca se me salió de la cabeza. En 1965, Rufus Isaacs planteó el juego. En 1979, Shmuel Gal demostró la estrategia óptima de la princesa: esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos.
+La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979: la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos.
 
-¿Y si nadie le cuenta la teoría a nadie? ¿Dos agentes de Deep Q Learning llegan solos a la misma conclusión?
+¿Qué pasa si nadie le cuenta la teoría a nadie? ¿Dos agentes de Deep Q Learning llegan solos a la misma conclusión?
 
 ## El juego
 
-El problema clásico es continuo: una princesa y un monstruo están en un cuarto totalmente oscuro. Los dos conocen la forma del cuarto, pero ninguno puede ver al otro. El monstruo gana si la atrapa; la princesa, si tarda lo más posible en ser atrapada. Lo discretizamos para entrenar agentes, y conviene decir cómo: cada regla que cambiamos es decisión nuestra, no de Isaacs:
+El problema clásico es continuo: una princesa y un monstruo están en un cuarto totalmente oscuro. Los dos conocen la forma del cuarto, pero ninguno puede ver al otro. El monstruo gana si la atrapa; la princesa, si tarda lo más posible en ser atrapada.
 
-- Cuadrícula de 10x10. Cada turno la princesa mueve primero y el monstruo responde: celda vecina o quedarse quieto.
-- Cuarto oscuro, en serio: **ninguno observa al otro en ningún momento**. Cada quien sabe dónde está él y conoce la forma del cuarto, y nada más.
-- Captura si comparten celda tras un movimiento. Si la princesa sobrevive 60 turnos, gana.
-- Sin metas ni tesoros: solo importa cuánto tarda el monstruo en atraparla, como en el clásico.
-- Recompensas: princesa +1 por turno viva, -10 si la capturan, +10 si sobrevive los 60 turnos. El monstruo, el espejo.
+Para entrenar agentes lo discretizamos. Cada regla que cambiamos es decisión nuestra, no de Isaacs:
 
-Alcance honesto: no es el original, es una cuadrícula 10x10 con horizonte de 60 turnos. Se conserva lo esencial: los dos ciegos. Dos capas, sin confundirlas: primero la fiel, ceguera total; después una extensión nuestra, visión local a distancia 2 o menos, que no está en Isaacs ni en Gal y cambia el resultado más de lo esperado.
+- Cuadrícula de 10x10. En cada turno la princesa mueve primero y el monstruo responde. Cada quien se mueve a una celda vecina o se queda quieto.
+- Cuarto oscuro, en serio: **ninguno observa al otro en ningún momento**. Cada quien sabe dónde está y conoce la forma del cuarto. Nada más.
+- Hay captura si comparten celda después de un movimiento. Si la princesa sobrevive 60 turnos, gana.
+- Sin metas ni tesoros. Solo importa cuánto tarda el monstruo en atraparla, como en el problema clásico.
+- Recompensas: la princesa recibe +1 por turno viva, -10 si la capturan y +10 si sobrevive los 60 turnos. El monstruo, el espejo.
 
-Gal: lugar al azar, quedarse quieta un tiempo ni muy corto ni muy largo, repetir. El monstruo: subdividir el cuarto en rectángulos angostos y barrerlos. Guarden eso: es lo que veremos emerger, o no.
+Alcance, para no vender humo: no es el original, es una cuadrícula 10x10 con horizonte de 60 turnos. Lo esencial se conserva: los dos ciegos. Dos capas, sin confundirlas: primero la fiel, ceguera total; después una extensión nuestra, visión local a distancia 2 o menos, que no está en Isaacs ni en Gal y cambia el resultado más de lo esperado.
+
+Gal: lugar al azar, quedarse quieta un tiempo ni muy corto ni muy largo, repetir. El monstruo: partir el cuarto en rectángulos angostos y barrerlos. Guarden eso: es lo que veremos aparecer. O no.
 
 ## Deep Q Learning en vez de tabla
 
-Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome. Lo nuevo es el algoritmo: Deep Q Learning, DQN.
+Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome. Aquí lo nuevo es el algoritmo: Deep Q Learning, DQN.
 
-¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. Pero a ciegas el mismo estado propio esconde decenas de mundos posibles, y la tabla no comparte nada entre celdas vecinas.
+¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
 
 DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos: posición, reloj interno, acción anterior. Nada del otro. La estrategia expresable es una distribución sobre dónde estar y cuánto esperar: el juego de Gal. Y generaliza entre posiciones parecidas. ¿Ayuda, estorba, o cambia la familia que aparece?
 
-Tres piezas lo estabilizan: el replay buffer, que entrena con jugadas pasadas al azar; la red objetivo, copia congelada que fija el blanco por ratos; y la exploración epsilon-greedy, que empieza casi al azar y va bajando.
+Tres piezas hacen que entrene sin desarmarse: el replay buffer, que entrena con jugadas pasadas tomadas al azar; la red objetivo, una copia congelada que fija el blanco por ratos; y la exploración epsilon-greedy, que empieza casi al azar y va bajando.
 
 ## Qué se implementó
 
-Todo en Python, entorno vectorizado con 256 partidas en paralelo:
+Todo en Python, con el entorno vectorizado para jugar 256 partidas en paralelo:
 
-- **Agentes:** una red chica por agente, dos capas de 128 neuronas. Recibe dónde está y qué hora es en su reloj interno; devuelve qué tan buena le parece cada jugada.
-- **Memoria de partidas:** guardamos las últimas 120,000 jugadas de cada agente y repasamos lotes al azar. Es el replay: entrenar solo con la partida en curso es estudiar solo el último examen, y una captura rara no debe olvidarse al terminar la partida.
-- **Red objetivo:** copia congelada de la red, actualizada cada 500 pasos. Sin ella, la red persigue su propia sombra; con ella, el blanco se mueve despacio.
+- **Agentes:** una red chica por agente, dos capas de 128 neuronas. Recibe dónde está y su reloj interno; devuelve qué tan buena le parece cada jugada.
+- **Memoria de partidas:** guardamos las últimas 120,000 jugadas y repasamos lotes al azar. Entrenar solo con la partida en curso es estudiar solo el último examen; una captura rara no debe olvidarse al terminar la partida.
+- **Red objetivo:** una copia congelada de la red que se actualiza cada 500 pasos. Sin ella la red persigue su propia sombra. Con ella el blanco se mueve, pero despacio.
 - **Protocolo:** si ambos aprenden a la vez, cada uno persigue un oponente que cambia. Alternamos rondas: uno aprende contra el otro congelado, como entrenar contra una foto del rival. Total: 1,200,000 pasos por semilla, diez semillas por condición. Con una sola corrida, cualquier conclusión sería anécdota.
 - **Evaluación:** 1,000 partidas sin explorar, eligiendo siempre lo que cree mejor, mismas posiciones iniciales para todas las semillas.
-- **Controles:** una princesa aleatoria y un monstruo de barrido que recorre la cuadrícula en serpiente con ruta fija. A ciegas ese barrido no persigue, también es ciego: solo sigue su ruta. Lo probamos además a 1.5 y 2 veces la velocidad de la princesa.
+- **Controles:** una princesa aleatoria y un monstruo de barrido que recorre la cuadrícula en serpiente con ruta fija. A ciegas no persigue, también es ciego: solo sigue su ruta. Lo probamos además a 1.5 y 2 veces la velocidad de la princesa.
 
 Todo quedó registrado en TensorBoard (loss, average reward, captura y espera en evaluación periódica); los logs están en el repo, `make tensorboard`.
 
 ## A ciegas: una familia, pero no inatrapable
 
-Todos los números, en una tabla. Diez semillas por condición, salvo donde se indica:
+Los números van en una tabla, porque en prosa se pierde uno. Diez semillas por condición, salvo donde se indica:
 
 | Condición | Captura mediana (rango) | Espera mediana (rango) | Controles |
 |---|---|---|---|
@@ -56,9 +58,9 @@ Todos los números, en una tabla. Diez semillas por condición, salvo donde se i
 | DQN, visión local + memoria del monstruo | 0.0% en las 10 semillas | 34.1% | — |
 | Tabla, visión local (línea base) | 0.1% | 33.9% a 74.6% | — |
 
-La familia sigue ahí: hay princesas que casi no esperan y otras que esperan casi siempre, y todo lo de en medio. La espera es la firma de cada estrategia, no una constante universal. Ni siquiera los extremos se salvan a ciegas: la que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
+La familia sigue ahí: princesas que casi no esperan, otras que esperan casi siempre, y todo lo de en medio. La espera es la firma de cada estrategia, no una constante universal. Ni los extremos se salvan a ciegas: la que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
 
-Los controles dicen dos cosas. La princesa aprendida juega mejor que el azar, pero no por tanto como quisiéramos. Y contra el barrido no hay huida posible a ciegas: la única defensa es que tu patrón y su ruta no se crucen, y eso es suerte de la semilla. La velocidad del barrido es la palanca que mata, en ambas capas.
+Los controles dicen dos cosas. La princesa aprendida juega mejor que el azar, pero no por tanto como quisiéramos. Y contra el barrido no hay huida posible a ciegas: la única defensa es que tu patrón y su ruta no se crucen, y eso es suerte de la semilla. La velocidad es la palanca que mata, en ambas capas.
 
 Así se ven las diez princesas ciegas, misma partida, distinta semilla:
 
@@ -88,7 +90,7 @@ Antes y después en la extensión, con memoria:
 
 *Video. Tres semillas, visión local y monstruo con memoria. Antes, sin rumbo; después se asoma la familia: dos princesas esperan 93% y 88%, la tercera no espera nunca. Las tres sobreviven también antes: una partida suelta no prueba nada.*
 
-El entrenamiento de la extensión, semilla 1 con memoria:
+Y el entrenamiento de la extensión, semilla 1 con memoria:
 
 ![Loss, average reward y evaluación durante el entrenamiento DQN](figures/dqn-loss-reward.png)
 
