@@ -107,6 +107,9 @@ tensorboard: sync
 ## Decode figures and videos from base64 (binaries are stored as .b64 text)
 decode-assets:
 	@for f in figures/*.png.b64 videos/*.mp4.b64; do \
-		base64 -d "$$f" > "$${f%.b64}"; \
+		[ -e "$$f" ] || continue; \
+		out="$${f%.b64}"; \
+		mkdir -p "$$(dirname "$$out")"; \
+		base64 -d -i "$$f" -o "$$out"; \
 	done
 	@echo "✅ Figures and videos decoded into figures/ and videos/"
