@@ -38,7 +38,7 @@ La forma clásica de guardar esos números es una tabla con una fila por situaci
 
 DQN guarda esos números en otro mueble, una red neuronal que recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación, aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre, Deep Q Learning, Q Learning con una red profunda.
 
-¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe porque hay 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
+¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe porque hay 1,400 situaciones por agente. Ya la entrenamos antes, con visión local, para tener un punto de comparación. A eso le llamamos la línea base, y funciona muy bien. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
 
 DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos, su posición, reloj interno, acción anterior. Nada del otro. Lo que la red puede expresar es una distribución sobre dónde estar y cuánto esperar. El juego de Gal, pues. Además generaliza entre posiciones parecidas. La duda es si eso ayuda o estorba.
 
@@ -78,7 +78,7 @@ Los números van en una tabla, porque en prosa se pierde uno. Diez semillas por 
 | DQN, ceguera total | 15.4% (3.9% a 68.4%; intercuartílico 6.7% a 25.9%) | 25.2% (0.2% a 95.8%; desviación 36.6) | Princesa aleatoria: 28.8%. Barrido: 47.5% (33.4% a 84.7%); a 1.5x, 79.6%; a 2x, 85.1% |
 | DQN, visión local radio 2 | 0.0% en las 10 semillas | 50.2% (0.0% a 90.1%) | Barrido: 2.1%; a 1.5x o 2x, 100% |
 | DQN, visión local + memoria del monstruo | 0.0% en las 10 semillas | 34.1% | — |
-| Tabla, visión local (línea base) | 0.1% | 33.9% a 74.6% | — |
+| Tabla con visión local (comparación) | 0.1% | 33.9% a 74.6% | — |
 
 La familia sigue ahí, con princesas que casi no esperan, otras que esperan casi siempre, y todo lo de en medio. Cada estrategia tiene su espera; no hay un número universal. Ni los extremos se salvan a ciegas. La que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
 
@@ -98,7 +98,7 @@ Y este es el antes y después de entrenar, con tres semillas en la misma partida
 
 ## La extensión: ¿y si ven de cerca?
 
-Con visión local la captura desaparece en todas las semillas, con o sin memoria del monstruo. La familia de esperas, además, se ensancha respecto a la tabla de línea base.
+Con visión local la captura desaparece en todas las semillas, con o sin memoria del monstruo. La familia de esperas, además, se ensancha respecto a la tabla de comparación.
 
 ![Visión local contra ceguera total](figures/blind-comparison.png)
 
@@ -126,7 +126,7 @@ Dos cosas, para ser honestos. Que a ciegas haya captura no significa que Gal est
 
 El problema lleva 60 años en los libros y todavía se deja jugar. Dos agentes que no saben teoría de juegos, solo recompensas y castigos, llegan a que la princesa debe esperar. También llegan al límite, porque a ciegas esperar no basta para ser inatrapable. El cero lo sostenía la visión local. Gal encontró una princesa. Aquí aparecen muchas, y cuál aparece depende del azar de los primeros encuentros.
 
-El código completo —entorno, DQN a ciegas y con visión local, tabla de línea base, controles, videos y figuras— está en el repo del proyecto. Todo se corre con `make`.
+El código completo —entorno, DQN a ciegas y con visión local, tabla de comparación, controles, videos y figuras— está en el repo del proyecto. Todo se corre con `make`.
 
 ¿Ustedes qué harían en el cuarto oscuro, correr o esperar?
 
