@@ -1,0 +1,8 @@
+runs/
+.venv/
+__pycache__/
+checkpoints/
+*.npy
+figuras/*.png
+videos/*.mp4
+videos/*.gif
