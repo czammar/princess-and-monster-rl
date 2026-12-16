@@ -35,9 +35,6 @@ Python 3.12.3, dependencias en `pyproject.toml` / `uv.lock`.
 | `results-*.json` | Números de cada corrida, por semilla |
 | `figures/`, `videos/` | Figuras seaborn y videos con iconos |
 
-El resto de scripts (`sweep.py`, `stabilized_protocol.py`,
-`fictitious_play.py`, `monster_memory.py`) son los experimentos de
-varianza que se cuentan en el post.
 
 > Las figuras (`.png`) y videos (`.mp4`) se guardan en base64
 > (`.b64`) para versionarlos en el repo. `make decode-assets` los

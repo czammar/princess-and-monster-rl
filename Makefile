@@ -13,7 +13,7 @@ VENV_BIN := .venv/bin
 PY := $(VENV_BIN)/python
 
 .PHONY: all check-python-version get-python-version install sync clean help up down \
-	train sweep figures all-experiments stabilized fictitious video memory dqn figures-dqn dqn-blind before-after-blind figures-blind decode-assets tensorboard
+	dqn figures-dqn dqn-blind before-after-blind figures-blind decode-assets tensorboard
 
 ## Default action by executing `make` (install uv + sync)
 all: install sync
@@ -72,29 +72,11 @@ clean:
 	@rm -rf .venv
 	@echo " Cleaning .venv complete"
 
-## Train the base game (10x10, radius 2, equal speed) and controls
-train: sync
-	$(PY) train.py
 
-## Run the lever sweep (what advantage does the monster need?)
-sweep: sync
-	$(PY) sweep.py
 
-## Run the stabilized protocol (alternating best-response, 10 seeds)
-stabilized: sync
-	$(PY) stabilized_protocol.py --seeds 10
 
-## Fictitious play + selection by fixed controls (10 seeds)
-fictitious: sync
-	$(PY) fictitious_play.py --seeds 10
 
-## Mosaic video of the 10 base equilibria (GIF + MP4 in videos/)
-video: sync
-	$(PY) equilibria_video.py
 
-## Train the monster with memory (phase + previous action) + mosaic video
-memory: sync
-	$(PY) monster_memory.py --seeds 10 --video
 
 ## Deep Q Learning, 10 seeds without/with memory + videos
 dqn: sync
@@ -120,9 +102,6 @@ figures-blind: sync
 tensorboard: sync
 	$(PY) -m tensorboard.main --logdir runs --port 6006
 
-## Generate the post figures with seaborn from results.json
-figures: sync
-	$(PY) figures.py
 
 ## Full pipeline: train + sweep + figures
 all-experiments: train sweep figures
