@@ -1,12 +1,23 @@
 # La princesa que aprendió a esperar: Deep Q Learning en un cuarto oscuro
 
+*Entrenamos dos agentes a ciegas y no apareció una princesa. Apareció una familia.*
+
 **TL;DR:** Con Deep Q Learning y ceguera total, la princesa aprendió a esperar como manda Shmuel Gal, pero no apareció una sola, apareció una familia entera, y no todas sobreviven.
+
+La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza.
 
 Una princesa y un monstruo están en un cuarto totalmente oscuro. Los dos conocen la forma del cuarto, pero ninguno puede ver al otro. El monstruo gana si la atrapa; la princesa, si tarda lo más posible en ser atrapada. Y es un problema que tardó 14 años en resolverse.
 
-La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979 y su respuesta fue que la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro. Conforme entrenan se nota que ella se esconde mejor, él caza mejor. Cada uno obliga al otro a afinar lo suyo.
+Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979 y su respuesta fue que la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro. Conforme entrenan se nota que ella se esconde mejor, él caza mejor. Cada uno obliga al otro a afinar lo suyo.
 
 ¿Qué pasa si nadie le cuenta la teoría a nadie? ¿Dos agentes de Deep Q Learning llegan solos a la misma conclusión?
+
+Así se ven las diez princesas ciegas, en la misma partida y con distinta semilla.
+
+![Diez equilibrios totalmente ciegos](videos/equilibria-blind.mp4)
+
+*Video. Diez semillas, mismas posiciones iniciales, nadie ve a nadie. En la partida mostrada caen cinco de diez. Unas esperan en un rincón, otras recorren patrones largos; el monstruo busca a ciegas en todas.*
+
 
 ## El juego
 
@@ -81,12 +92,6 @@ Los números van en una tabla, porque en prosa se pierde uno. Diez semillas por 
 La familia sigue ahí, con princesas que casi no esperan, otras que esperan casi siempre, y todo lo de en medio. Cada estrategia tiene su espera; no hay un número universal. Ni los extremos se salvan a ciegas. La que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
 
 La princesa aprendida juega mejor que el azar, aunque no por tanto como quisiéramos. Contra el barrido, a ciegas, no hay huida porque o tu patrón no se cruza con su ruta, o caes. Eso ya es suerte de la semilla. Y la velocidad mata en las dos capas.
-
-Así se ven las diez princesas ciegas, en la misma partida y con distinta semilla.
-
-![Diez equilibrios totalmente ciegos](videos/equilibria-blind.mp4)
-
-*Video. Diez semillas, mismas posiciones iniciales, nadie ve a nadie. En la partida mostrada caen cinco de diez. Unas esperan en un rincón, otras recorren patrones largos; el monstruo busca a ciegas en todas.*
 
 Y este es el antes y después de entrenar, con tres semillas en la misma partida.
 
