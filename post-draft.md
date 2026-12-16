@@ -28,6 +28,8 @@ Gal: lugar al azar, quedarse quieta un tiempo ni muy corto ni muy largo, repetir
 
 Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome. Aquí lo nuevo es el algoritmo: Deep Q Learning, DQN.
 
+La idea cabe en una frase. En Q Learning el agente guarda, para cada situación, qué tan buena es cada acción posible; a ese número se le llama valor Q. La tabla guarda un número por situación y acción. DQN hace lo mismo, pero el número no sale de una tabla: lo calcula una red neuronal que recibe la situación y devuelve el valor de cada acción. De ahí el nombre: Q Learning con una red profunda, deep.
+
 ¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
 
 DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos: posición, reloj interno, acción anterior. Nada del otro. La estrategia expresable es una distribución sobre dónde estar y cuánto esperar: el juego de Gal. Y generaliza entre posiciones parecidas. ¿Ayuda, estorba, o cambia la familia que aparece?
