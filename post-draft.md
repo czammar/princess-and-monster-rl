@@ -26,13 +26,11 @@ La estrategia de Gal para la princesa, en el problema continuo, es ir a un lugar
 
 Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome; aquí no lo repetimos. Lo nuevo es el algoritmo: Deep Q Learning, DQN.
 
-¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente, su celda y la posición del otro cuando lo ve, o «no lo veo» cuando no. Ya la entrenamos como línea base y funciona muy bien. Pero en ceguera total la tabla se queda corta: el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
+¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente. Ya la entrenamos como línea base y funciona muy bien. Pero a ciegas el mismo estado propio esconde decenas de mundos posibles, y la tabla no comparte nada entre celdas vecinas.
 
-DQN cambia el trato: en vez de un número por situación, una red neuronal aproxima el valor de cada acción desde unas cuantas features. Y en la versión ciega esas features son solo memoria de sus propios actos: su posición, un reloj interno y su acción anterior. Nada del otro: ni distancia, ni dirección, ni una bandera de «lo veo». La estrategia que la red puede expresar es, por construcción, una distribución sobre dónde estar y cuánto esperar, que es exactamente el juego de Gal.
+DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. En la versión ciega son solo memoria de sus propios actos: posición, reloj interno y acción anterior. Nada del otro. La estrategia que la red puede expresar es una distribución sobre dónde estar y cuánto esperar: exactamente el juego de Gal. Y generaliza entre posiciones parecidas. La pregunta es si eso ayuda, estorba, o cambia la familia de princesas que aparece.
 
-La red además generaliza entre posiciones parecidas, estructura que la tabla tendría que aprender celda por celda. La pregunta es si esa generalización ayuda, estorba, o cambia la familia de princesas que aparece.
-
-Tres piezas hacen que entrene sin desarmarse. El replay buffer guarda jugadas pasadas y entrena con muestras al azar, para no aprender solo de la racha inmediata. La red objetivo es una copia congelada que se actualiza cada cierto número de pasos, para que el blanco no se mueva en cada actualización. Y la exploración epsilon-greedy empieza casi al azar y va bajando, hasta que cada quien juega lo mejor que aprendió.
+Tres piezas lo estabilizan: el replay buffer, que entrena con jugadas pasadas al azar; la red objetivo, copia congelada que fija el blanco por ratos; y la exploración epsilon-greedy, que empieza casi al azar y va bajando.
 
 ## Qué se implementó
 
