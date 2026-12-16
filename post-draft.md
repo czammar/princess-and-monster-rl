@@ -2,7 +2,7 @@
 
 **TL;DR:** Con Deep Q Learning y ceguera total, la princesa aprendió a esperar como manda Shmuel Gal, pero no apareció una sola, apareció una familia entera, y no todas sobreviven.
 
-Un monstruo, una princesa, un cuarto oscuro. Y un problema que tardó 14 años en resolverse.
+Una princesa y un monstruo están en un cuarto totalmente oscuro. Los dos conocen la forma del cuarto, pero ninguno puede ver al otro. El monstruo gana si la atrapa; la princesa, si tarda lo más posible en ser atrapada. Y es un problema que tardó 14 años en resolverse.
 
 La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso, cuando estaba en la licenciatura. Nunca se me salió de la cabeza. Rufus Isaacs lo planteó en 1965. Shmuel Gal lo resolvió en 1979 y su respuesta fue que la princesa tiene que esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos. Aquí nadie les programa la estrategia. La princesa aprende a esconderse y el monstruo aprende a buscar, los dos jugando contra el otro. Conforme entrenan se nota que ella se esconde mejor, él caza mejor. Cada uno obliga al otro a afinar lo suyo.
 
@@ -10,7 +10,7 @@ La primera vez que vi este problema fue en una presentación de un estudiante, e
 
 ## El juego
 
-En el problema clásico, que es continuo, una princesa y un monstruo están en un cuarto totalmente oscuro. Los dos conocen la forma del cuarto, pero ninguno puede ver al otro. El monstruo gana si la atrapa; la princesa, si tarda lo más posible en ser atrapada.
+El problema clásico es continuo, sin celdas ni turnos.
 
 Para entrenar agentes lo discretizamos. Cada regla que cambiamos es decisión nuestra, no de Isaacs.
 
