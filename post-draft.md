@@ -36,11 +36,9 @@ En cada turno el agente se pregunta cuál de las cinco acciones le conviene más
 
 La forma clásica de guardar esos números es una tabla con una fila por situación, una columna por acción, y en cada celda su valor Q. Funciona mientras las situaciones quepan en una tabla.
 
-DQN guarda esos números en otro mueble, una red neuronal que recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación, aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre, Deep Q Learning, Q Learning con una red profunda.
+DQN guarda esos números en otro mueble, una red neuronal que recibe la situación y devuelve los cinco valores Q, uno por acción. La red aprende igual, corrigiéndose con lo que pasa en el juego, pero no memoriza situación por situación, aprende patrones. Si quedarse quieto en una esquina es bueno, la red sospecha que en la esquina vecina también, sin haberlo probado ahí. De ahí el nombre, Deep Q Learning, Q Learning con una red profunda. Y ojo con qué recibe la red a ciegas, porque ahí está el truco del experimento. Solo memoria de sus propios actos, su posición, su reloj interno y su acción anterior. Nada del otro. Lo que la red puede expresar así es una distribución sobre dónde estar y cuánto esperar, que es el juego de Gal. La duda es si esa generalización ayuda o estorba.
 
 ¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe porque hay 1,400 situaciones por agente. Esa tabla la entrenamos solo en la versión con visión local, donde cada quien ve al otro si está a distancia 2 o menos y las situaciones son pocas. Su resultado aparece en la tabla de resultados como punto de comparación. Si DQN con visión local captura casi lo mismo que la tabla, sabemos que la red aprendió tan bien como ella. Sin ese punto de comparación no sabríamos si el resultado de DQN es bueno o malo. El problema es a ciegas. Ahí el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
-
-DQN aproxima el valor de cada acción con una red neuronal, desde unas cuantas features. A ciegas son solo memoria de sus propios actos, su posición, reloj interno, acción anterior. Nada del otro. Lo que la red puede expresar es una distribución sobre dónde estar y cuánto esperar. El juego de Gal, pues. Además generaliza entre posiciones parecidas. La duda es si eso ayuda o estorba.
 
 Para que eso entrene sin desarmarse hacen falta tres piezas.
 
@@ -59,9 +57,9 @@ Todo en Python, con el entorno vectorizado para jugar 256 partidas en paralelo.
 Hay dos agentes y cada uno representa a un personaje. Un agente hace de princesa y el otro hace de monstruo. No comparten red ni información. Cada uno aprende su propia estrategia jugando contra el otro.
 
 - **La red de cada agente** es chica, de dos capas de 128 neuronas. Recibe dónde está el personaje y su reloj interno, y devuelve qué tan buena le parece cada jugada.
-- **La memoria de partidas** guarda las últimas 120,000 jugadas de cada agente. Al aprender, la red repasa lotes tomados al azar de esa memoria. Entrenar solo con la partida en curso sería estudiar solo el último examen, y una captura rara se olvidaría al terminar la partida.
+- **La memoria de partidas** guarda las últimas 120,000 jugadas de cada agente y la red aprende con lotes tomados al azar de ahí.
 - **La función de pérdida es Huber.** Al principio la red se equivoca feo y esos errores grandes, con la pérdida cuadrática de siempre, dominarían todo el aprendizaje y desestabilizarían el entrenamiento. Huber castiga fuerte los errores chicos y suave los grandes, así que una captura rara no revienta la red. Es la elección del DQN original de DeepMind.
-- **La red objetivo** es una copia congelada de la red de cada agente, y se actualiza cada 500 pasos. Sin ella la clave de respuestas cambiaría a cada paso. Con ella se queda fija por ratos.
+- **La red objetivo** de cada agente se actualiza cada 500 pasos.
 - **Nadie trae la estrategia puesta.** La agente princesa no sabe que debe esperar y el agente monstruo no sabe que debe barrer el cuarto. Si esos comportamientos aparecen, aparecieron jugando.
 - **El protocolo de entrenamiento** alterna rondas porque, si los dos agentes aprenden al mismo tiempo, cada uno persigue a un rival que cambia a cada rato. En una ronda aprende la princesa mientras el monstruo se queda congelado, es decir, juega con lo que ya aprendió pero no aprende nada nuevo. En la siguiente ronda se invierten los papeles y aprende el monstruo contra la princesa congelada. En total son 1,200,000 pasos por semilla y diez semillas por condición. Con una sola corrida, cualquier conclusión sería anécdota.
 - **La evaluación** son 1,000 partidas sin explorar. Cada agente elige siempre lo que cree mejor y todos parten de las mismas posiciones iniciales en todas las semillas.
@@ -75,10 +73,10 @@ Los números van en una tabla, porque en prosa se pierde uno. Diez semillas por 
 
 | Condición | Captura mediana (rango) | Espera mediana (rango) | Controles |
 |---|---|---|---|
-| DQN, ceguera total | 15.4% (3.9% a 68.4%; intercuartílico 6.7% a 25.9%) | 25.2% (0.2% a 95.8%; desviación 36.6) | Princesa aleatoria: 28.8%. Barrido: 47.5% (33.4% a 84.7%); a 1.5x, 79.6%; a 2x, 85.1% |
-| DQN, visión local radio 2 | 0.0% en las 10 semillas | 50.2% (0.0% a 90.1%) | Barrido: 2.1%; a 1.5x o 2x, 100% |
+| DQN, ceguera total | 15.4% (3.9% a 68.4%; intercuartílico 6.7% a 25.9%) | 25.2% (0.2% a 95.8%; desviación 36.6) | Princesa aleatoria 28.8%<br>Barrido 47.5% (33.4% a 84.7%)<br>Barrido a 1.5x, 79.6%<br>Barrido a 2x, 85.1% |
+| DQN, visión local radio 2 | 0.0% en las 10 semillas | 50.2% (0.0% a 90.1%) | Barrido 2.1%<br>Barrido a 1.5x o 2x, 100% |
 | DQN, visión local + memoria del monstruo | 0.0% en las 10 semillas | 34.1% | — |
-| Tabla con visión local (comparación) | 0.1% | 33.9% a 74.6% | — |
+| Tabla con visión local (comparación) | 0.1% | sin mediana reportada (rango 33.9% a 74.6%) | — |
 
 La familia sigue ahí, con princesas que casi no esperan, otras que esperan casi siempre, y todo lo de en medio. Cada estrategia tiene su espera; no hay un número universal. Ni los extremos se salvan a ciegas. La que más espera es capturada el 26.7%; la que menos, el 12.3%; la mejor semilla, solo 3.9% esperando el 13.8%. Sin ver venir al monstruo, esperar es quedarse a que te encuentren y moverse es caminar hacia él sin saberlo.
 
