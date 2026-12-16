@@ -41,6 +41,10 @@ Qué es Reinforcement Learning ya lo contamos en el post del dinosaurio de Chrom
 
 En cada turno, cada agente está en una situación y tiene cinco acciones posibles. Quedarse quieto, arriba, abajo, izquierda o derecha. Para elegir necesita calificar cada acción con un número, y a esa calificación se le llama valor Q. Elige la de Q más alto. La calificación se corrige con la experiencia. Si la acción salió mejor de lo esperado, su Q sube. Si salió peor, baja. Después de miles de partidas, el agente elige bien casi siempre. Eso es Q Learning.
 
+![La princesa y el monstruo en la cuadrícula, con sus cinco acciones posibles](figures/actions.png)
+
+*Figura. En cada turno, cada agente puede quedarse quieto o moverse arriba, abajo, izquierda o derecha.*
+
 Esos números se pueden guardar en una tabla, con una fila por situación y una columna por acción. DQN los guarda en otro mueble, una red neuronal que recibe la situación y devuelve los cinco valores Q. La red no memoriza situación por situación. Aprende patrones, así que si quedarse quieto en una esquina es bueno, sospecha que en la esquina vecina también. De ahí el nombre, Q Learning con una red profunda.
 
 ¿Por qué DQN y no tabla? Con visión local la tabla cabe, porque hay 1,400 situaciones por agente, y esa versión la entrenamos como punto de comparación. A ciegas el problema es otro. La misma situación propia esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas. La red sí.
