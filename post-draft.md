@@ -1,10 +1,10 @@
 # La princesa que aprendió a esperar: Deep Q Learning en un cuarto oscuro
 
-**TL;DR:** Con Deep Q Learning y ceguera total, la princesa aprendió a esperar como manda Gal, pero no apareció una sola: apareció una familia entera, y no todas sobreviven.
+**TL;DR:** Con Deep Q Learning y ceguera total, la princesa aprendió a esperar como manda Shmuel Gal, pero no apareció una sola: apareció una familia entera, y no todas sobreviven.
 
 Un monstruo + una princesa en cuarto oscuro, y un problema que tardó 14 años en resolverse.
 
-La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso durante mi licenciatura. Hace años de eso y nunca se me salió de la cabeza. En 1965, Isaacs planteó este juego. En 1979, Gal demostró la estrategia óptima de la princesa: esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos.
+La primera vez que vi este problema fue en una presentación de un estudiante, en un congreso durante mi licenciatura. Hace años de eso y nunca se me salió de la cabeza. En 1965, Rufus Isaacs planteó este juego. En 1979, Shmuel Gal demostró la estrategia óptima de la princesa: esconderse y esperar. Lo chistoso es que es un problema donde los dos son ciegos.
 
 La pregunta que nos hicimos ahora es otra: si nadie le cuenta la teoría a nadie, ¿dos agentes de Deep Q Learning llegan solos a la misma conclusión?
 
@@ -26,11 +26,13 @@ La estrategia de Gal para la princesa, en el problema continuo, es ir a un lugar
 
 Qué es Reinforcement Learning y la intuición de Bellman ya lo contamos en el post del dinosaurio de Chrome; aquí no lo repetimos. Lo nuevo es el algoritmo: Deep Q Learning, DQN.
 
-En la extensión con visión local cabría una tabla exacta: 1,400 situaciones posibles por agente, su celda y la posición del otro cuando lo ve, o "no lo veo" cuando no. Esa tabla ya la entrenamos como línea base y funciona muy bien. DQN hace otra cosa: en vez de guardar un número por situación, una red neuronal aproxima el valor de cada acción desde unas cuantas features. Y aquí viene lo importante para la ceguera total: las features de cada agente son solo memoria de sus propios actos. Su posición normalizada, un reloj interno (la fase del turno) y su acción anterior. Nada del otro: ni distancia, ni dirección, ni una bandera de "lo veo". La estrategia que la red puede expresar es, por construcción, una distribución sobre dónde estar y cuánto esperar, que es exactamente el juego de Gal.
+¿Por qué DQN y no una tabla? En la extensión con visión local la tabla cabe: 1,400 situaciones por agente, su celda y la posición del otro cuando lo ve, o «no lo veo» cuando no. Ya la entrenamos como línea base y funciona muy bien. Pero en ceguera total la tabla se queda corta: el mismo estado propio esconde decenas de mundos posibles, con el monstruo en cualquier parte, y la tabla no comparte nada entre celdas vecinas.
 
-Tres piezas hacen que eso entrene sin desarmarse. El replay buffer guarda transiciones pasadas y entrena con muestras al azar, para que la red no aprenda solo de la racha inmediata. La red objetivo es una copia congelada de la red que se actualiza cada cierto número de pasos, para que el blanco contra el que aprende no se mueva en cada actualización. Y la exploración epsilon-greedy empieza casi al azar y va bajando, para que al final cada quien juegue lo mejor que aprendió.
+DQN cambia el trato: en vez de un número por situación, una red neuronal aproxima el valor de cada acción desde unas cuantas features. Y en la versión ciega esas features son solo memoria de sus propios actos: su posición, un reloj interno y su acción anterior. Nada del otro: ni distancia, ni dirección, ni una bandera de «lo veo». La estrategia que la red puede expresar es, por construcción, una distribución sobre dónde estar y cuánto esperar, que es exactamente el juego de Gal.
 
-¿Por qué vale la pena probarlo aquí, si en la extensión la tabla cabe? Por la observabilidad parcial. Sin ver al otro, el mismo estado propio esconde decenas de mundos posibles con el monstruo en cualquier parte, y la tabla los trata sin compartir nada entre celdas vecinas. La red sí comparte: generaliza entre posiciones parecidas y puede descubrir estructura que la tabla tiene que aprender celda por celda. La pregunta es si esa generalización ayuda, estorba, o cambia la familia de princesas que aparece.
+La red además generaliza entre posiciones parecidas, estructura que la tabla tendría que aprender celda por celda. La pregunta es si esa generalización ayuda, estorba, o cambia la familia de princesas que aparece.
+
+Tres piezas hacen que entrene sin desarmarse. El replay buffer guarda jugadas pasadas y entrena con muestras al azar, para no aprender solo de la racha inmediata. La red objetivo es una copia congelada que se actualiza cada cierto número de pasos, para que el blanco no se mueva en cada actualización. Y la exploración epsilon-greedy empieza casi al azar y va bajando, hasta que cada quien juega lo mejor que aprendió.
 
 ## Qué se implementó
 
